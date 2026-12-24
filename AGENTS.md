@@ -1,10 +1,13 @@
 # Consignes pour le dépôt Classeur
 
+Au début de chaque nouvelle session sur ce dépôt, lire [CONTEXTE.md](CONTEXTE.md) avant de commencer le travail. Vérifier les points pertinents dans le code et les commits plus récents. Si une décision durable change, mettre à jour la section correspondante du contexte.
+
 Ces consignes couvrent tout le dépôt. Conserver le français pour les messages de la CLI, la documentation et les commentaires.
 
 ## Repères
 
 - `src/classement.py` orchestre la CLI Click. `src/extraire_text.py` permet de tester l’extraction seule.
+- `src/nouveau_classeur.py` crée une configuration à partir d’un PDF témoin. Préserver la confirmation avant écriture et le refus d’écraser un classeur existant.
 - `src/classeur.py` découvre les fichiers `-classeur.json` et applique les règles d’identification. Préserver la compatibilité des configurations existantes et des options CLI. Documenter les changements de comportement dans `README.md`.
 - `src/document.py` gère l’extraction, le nommage, les contrôles et le rangement. Les modes `simple` et `tolerant` utilisent pdfplumber. Le mode `mac` utilise SwiftOCR en local ou via `swiftocr_server.py`.
 - Pour les dates, tenir compte de la locale `fr_CH.UTF-8` et du fuseau `Europe/Zurich` utilisés dans Docker.
