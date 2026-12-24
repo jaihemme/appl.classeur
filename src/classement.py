@@ -195,8 +195,10 @@ def classement(source: str, log: str, base: str, extracteur: str, ranger: bool, 
                       f" - {'✓' if document.permission_fichier_ok else '𐄂'} permissions")
                 if not cli_options.ranger:
                     print("  ℹ️ Utilise l'option '--ranger' pour classer le document")
-                if cli_options.ranger and document.ranger(classeur_trouve):
+                elif document.ranger(classeur_trouve):
                     print(f"  ✅ Document classé correctement: {document.path.name}")
+                else:
+                    print("  ❌ Rangement impossible, vérifie la date, le nom et le dossier cible.")
 
 
         except Exception as e:

@@ -75,10 +75,12 @@ class Document:
             logger.warning("le nom du fichier n'est pas au format unicode NFC")
         if self.extension is None:
             self.extension = self.path.suffix.lower()
-        # obtenir l'heure de modification (mtime) du fichier
-        self.mtime: datetime = datetime.fromtimestamp(self.path.stat().st_mtime)
-        # obtenir le type de fichier et ses permissions
-        self.mode: int = self.path.stat().st_mode
+        self._actualiser_stat()
+
+    def _actualiser_stat(self):
+        stat = self.path.stat()
+        self.mtime = datetime.fromtimestamp(stat.st_mtime)
+        self.mode = stat.st_mode
 
     @staticmethod
     def convertir_date(date_str: str) -> Optional[datetime]:
@@ -342,68 +344,123 @@ class Document:
 
         return self.permission_fichier_ok
 
+    def _nom_conforme(self, classeur: Classeur) -> bool:
+        if not self.nom_fichier:
+            return False
+        nom = unicodedata.normalize("NFC", self.path.name)
+        if nom == self.nom_fichier:
+            return True
+        # Un suffixe de collision reste valable tant que le nom initial est occupé.
+        base = Path(self.nom_fichier).stem
+        return (
+            self.classeur_ok
+            and re.fullmatch(re.escape(base) + r" \(([2-9]|[1-9]\d+)\)\.pdf", nom) is not None
+            and (classeur.path / self.nom_fichier).exists()
+        )
+
     def classement(self, classeur: Classeur) -> bool:
         self.nom_fichier = None
-        self.nom_fichier_ok = False
-        self.timestamp_fichier_ok = False
         if self.extract_pattern_values(classeur):
             self.nom_fichier = self.check_nom_fichier(classeur)
-            self.nom_fichier_ok = self.path.name == self.nom_fichier
+        return self._verifier_classement(classeur)
 
-        # path document ? path classeur
+    def _verifier_classement(self, classeur: Classeur) -> bool:
+        self._actualiser_stat()
         self.check_classeur(classeur)
+        self.nom_fichier_ok = self._nom_conforme(classeur)
+        self.timestamp_fichier_ok = False
+        self.check_timestamp()
+        self.check_permissions()
+        return (self.classeur_ok and self.nom_fichier_ok
+                and self.timestamp_fichier_ok and self.permission_fichier_ok)
 
-        # chercher timestamp
-        timestamp_fichier_ok = self.check_timestamp()
+    @staticmethod
+    def _appliquer_metadonnees(chemin: Path, date: datetime):
+        stat = chemin.stat()
+        cible = int(date.timestamp()) * 1_000_000_000
+        if stat.st_mtime_ns != cible:
+            os.utime(chemin, ns=(stat.st_atime_ns, cible))
+        if stat.st_mode != MODE:
+            chemin.chmod(0o400)
+        resultat = chemin.stat()
+        if resultat.st_mtime_ns != cible or resultat.st_mode != MODE:
+            raise OSError("Date ou permissions non appliquées")
 
-        # chercher permissions
-        permissions_ok = self.check_permissions()
+    def _corriger_sur_place(self, date: datetime):
+        avant = self.path.stat()
+        try:
+            self._appliquer_metadonnees(self.path, date)
+        except OSError:
+            apres = self.path.stat()
+            if apres.st_mtime_ns != avant.st_mtime_ns:
+                os.utime(self.path, ns=(avant.st_atime_ns, avant.st_mtime_ns))
+            if apres.st_mode != avant.st_mode:
+                self.path.chmod(avant.st_mode & 0o7777)
+            raise
 
-        if self.nom_fichier_ok and timestamp_fichier_ok and permissions_ok:
-            return True
+    def _deplacer(self, cible: Path, date: datetime) -> Path:
+        """Créer exclusivement la destination, y compris entre volumes distincts."""
+        initial = self.path.stat()
+        destination = cible
+        numero = 1
+        while True:
+            try:
+                fd = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                break
+            except FileExistsError:
+                numero += 1
+                destination = cible.with_name(f"{cible.stem} ({numero}).pdf")
 
-        return False
+        try:
+            with os.fdopen(fd, "wb") as sortie, self.path.open("rb") as source:
+                shutil.copyfileobj(source, sortie)
+                sortie.flush()
+                os.fsync(sortie.fileno())
+            if destination.stat().st_size != initial.st_size:
+                raise OSError("Copie incomplète")
+            shutil.copystat(self.path, destination)
+            self._appliquer_metadonnees(destination, date)
+            actuel = self.path.stat()
+            if (not os.path.samestat(initial, actuel) or actuel.st_size != initial.st_size
+                    or actuel.st_mtime_ns != initial.st_mtime_ns):
+                raise OSError("Le fichier source a changé pendant la copie")
+        except BaseException:
+            destination.unlink(missing_ok=True)
+            raise
 
-    # noinspection bad-assignment
+        # Une interruption après la suppression de la source doit laisser la copie intacte.
+        try:
+            self.path.unlink()
+        except OSError:
+            if self.path.exists():
+                destination.unlink(missing_ok=True)
+            raise
+        return destination
+
     def ranger(self, classeur: Classeur) -> bool:
-        # formatage du timestamp
-        date_fichier = self.pattern_values.get('timestamp', None)
-        date_obj = self.convertir_date(date_fichier)
+        """Valider avant écriture et conserver la source en cas d'échec de copie."""
+        nom = self.nom_fichier
+        date = self.convertir_date((self.pattern_values or {}).get("timestamp"))
+        if (not date or not nom or Path(nom).name != nom
+                or not nom.endswith(".pdf") or not nom[:-4].strip()
+                or not classeur.path.is_dir()):
+            return False
 
-        # option ranger: modifie le timestamp
-        atime = mtime = date_obj.timestamp()
-        os.utime(self.path, (atime, mtime))
-        # self.mtime n'est pas modifié et garde le timestamp original
-        print(f"  📅 Date de modification appliquée -> {date_obj.strftime('%d.%m.%Y')}")
-        self.timestamp_fichier_ok = True
+        if self._verifier_classement(classeur):
+            return True
+        if self.classeur_ok and self.nom_fichier_ok:
+            self._corriger_sur_place(date)
+        else:
+            self.path = self._deplacer(classeur.path / nom, date)
+            self.name = self.path.stem
+            self.extension = self.path.suffix
 
-        # option ranger: modifie les permissions
-        self.path.chmod(MODE)
-        self.permission_fichier_ok = True
-        print("  ℹ️ Permission changée en lecture seule -> 'r--------'")
-        # masque l'extension du fichier (Unexpected Error. (-5000) doit être writable)
-        # subprocess.run(["SetFile", "-a", "E", str( self.chemin_document)], check=True)
-        # logger.info(f"L'extension du fichier est masquée")
-
-        # option ranger: déplace / renomme le fichier
-        # si le nouveau nom existe déjà, il ne faut pas l'écraser et créer un nouveau nom avec un suffixe
-        nouveau_chemin: Path = classeur.path / self.nom_fichier
-        if nouveau_chemin.exists():
-            # ajoute un timestamp avant le suffixe
-            nouveau_nom_avec_timestamp:str = self.nom_fichier.replace('.pdf', '_' + datetime.now().isoformat() + '.pdf')
-            nouveau_chemin = classeur.path / nouveau_nom_avec_timestamp
-            logger.warning(f"doublon: renommage du fichier -> {nouveau_nom_avec_timestamp}")
-
-        # renomme et déplace de le fichier
-        # self.path = self.path.rename(nouveau_chemin)
-        # utilise shutil pour éviter l'erreur "[Errno 18] Invalid cross-device link"
-        self.path = shutil.move(self.path, nouveau_chemin)
-        print(f"  ℹ️ Document classé -> '{self.path}'")
-
-        # touch CONFIG_FILE pour avoir ce fichier en-haut de la liste
-        atime = mtime = datetime.now().timestamp()
-        os.utime(classeur.get_config_path(), (atime, mtime))
-
+        if not self._verifier_classement(classeur):
+            return False
+        try:
+            os.utime(classeur.get_config_path())
+        except OSError as erreur:
+            logger.warning("Impossible d’actualiser la date du classeur : %s", erreur)
         return True
 
     def __str__(self) -> str:

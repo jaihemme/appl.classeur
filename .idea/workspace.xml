@@ -4,17 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="75e45d19-539a-4dc0-aab5-8715b88b7a3f" name="Changes" comment="test subprocess">
-      <change afterPath="$PROJECT_DIR$/AGENTS.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    <list default="true" id="75e45d19-539a-4dc0-aab5-8715b88b7a3f" name="Changes" comment="étape 4:">
       <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dockerhub-overview.md" beforeDir="false" afterPath="$PROJECT_DIR$/dockerhub-overview.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/classement.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/classement.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/classeur.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/classeur.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/document.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/document.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_classeur_identification.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_classeur_identification.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_document_extraction.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_document_extraction.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -56,23 +49,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0002186692778077" />
-      <entry key="MS500" value="1.22951948620778" />
-      <entry key="S2" value="2.332919667180117" />
-      <entry key="S5" value="3.848679494334369" />
-      <entry key="S10" value="6.030585258492372" />
-      <entry key="S30" value="10.747103682917777" />
-      <entry key="S60" value="14.4896582644998" />
-      <entry key="M2" value="21.088600805444013" />
-      <entry key="M5" value="34.209746727420544" />
-      <entry key="M10" value="43.23956430086676" />
-      <entry key="M15" value="47.18782682624931" />
-      <entry key="M30" value="51.74031443936827" />
-      <entry key="H1" value="54.274642924479885" />
-      <entry key="H2" value="55.6242987351098" />
-      <entry key="H4" value="57.01097685510209" />
-      <entry key="D1" value="82.42412784270874" />
-      <entry key="W1" value="253.20658487889295" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0000000005988028" />
+      <entry key="S10" value="1.0000244781314833" />
+      <entry key="S30" value="1.0323568337459004" />
+      <entry key="S60" value="1.3596557281196568" />
+      <entry key="M2" value="3.1851265465373437" />
+      <entry key="M5" value="11.42238963773047" />
+      <entry key="M10" value="25.264721335767003" />
+      <entry key="M15" value="35.247873905689914" />
+      <entry key="M30" value="50.921037351527914" />
+      <entry key="H1" value="61.96891468497362" />
+      <entry key="H2" value="68.57306503277691" />
+      <entry key="H4" value="72.84452113288359" />
+      <entry key="D1" value="100.67077325774976" />
+      <entry key="W1" value="271.89135664425476" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -82,35 +75,35 @@
       <entry key="S10" value="0.0" />
       <entry key="S30" value="0.0" />
       <entry key="S60" value="0.0" />
-      <entry key="M2" value="2.9297421864713695E-212" />
-      <entry key="M5" value="4.606727804361962E-85" />
-      <entry key="M10" value="1.2066144956935374E-42" />
-      <entry key="M15" value="1.7118719260610092E-28" />
-      <entry key="M30" value="2.5257484044157776E-14" />
-      <entry key="H1" value="3.142742465512998E-7" />
-      <entry key="H2" value="0.0011176582709068327" />
-      <entry key="H4" value="0.06680705154271592" />
-      <entry key="D1" value="3.2937512003799587" />
-      <entry key="W1" value="51.41622930528982" />
+      <entry key="M2" value="6.444900115698074E-215" />
+      <entry key="M5" value="3.984256286541017E-86" />
+      <entry key="M10" value="3.5485088743193852E-43" />
+      <entry key="M15" value="7.570469973370171E-29" />
+      <entry key="M30" value="1.6796387020919893E-14" />
+      <entry key="H1" value="2.5628411391992676E-7" />
+      <entry key="H2" value="0.0010092888669915256" />
+      <entry key="H4" value="0.06348564382956608" />
+      <entry key="D1" value="3.2658757752252825" />
+      <entry key="W1" value="51.353839515117116" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9594738798751912" />
-      <entry key="MS500" value="1.219273439754446" />
-      <entry key="S2" value="2.3277489100045443" />
-      <entry key="S5" value="3.845019796855416" />
-      <entry key="S10" value="6.027596376949196" />
-      <entry key="S30" value="10.745269965188339" />
-      <entry key="S60" value="14.4884067575575" />
-      <entry key="M2" value="21.08766913569312" />
-      <entry key="M5" value="34.20912084136748" />
-      <entry key="M10" value="43.239162563214826" />
-      <entry key="M15" value="47.18753295685943" />
-      <entry key="M30" value="51.740152443532345" />
-      <entry key="H1" value="54.27455803873912" />
-      <entry key="H2" value="55.62537153651911" />
-      <entry key="H4" value="57.07772778043775" />
-      <entry key="D1" value="85.71764542374518" />
-      <entry key="W1" value="304.62242242936827" />
+      <entry key="MS100" value="0.9659363289248455" />
+      <entry key="MS500" value="0.9930924954370359" />
+      <entry key="S2" value="0.9982686325973925" />
+      <entry key="S5" value="0.9993070935887574" />
+      <entry key="S10" value="0.9996779544133734" />
+      <entry key="S30" value="1.0322369087813121" />
+      <entry key="S60" value="1.3595749171644123" />
+      <entry key="M2" value="3.1850285817772486" />
+      <entry key="M5" value="11.422229942832413" />
+      <entry key="M10" value="25.26452439219558" />
+      <entry key="M15" value="35.247683608991615" />
+      <entry key="M30" value="50.920894897388145" />
+      <entry key="H1" value="61.96882682052771" />
+      <entry key="H2" value="68.57402415434025" />
+      <entry key="H4" value="72.90794852377233" />
+      <entry key="D1" value="103.93641655892768" />
+      <entry key="W1" value="323.2448047607818" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -375,7 +368,31 @@
       <option name="project" value="LOCAL" />
       <updated>1794422974949</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="étape 1: fixer le nombe maximum de pages à 3">
+      <option name="closed" value="true" />
+      <created>1798121910218</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1798121910218</updated>
+    </task>
+    <task id="LOCAL-00003" summary="étape 2: Le cache d'extraction a été simplifié et la gestion des extracteurs corrigée.">
+      <option name="closed" value="true" />
+      <created>1798122045482</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1798122045482</updated>
+    </task>
+    <task id="LOCAL-00004" summary="étape 3: - Correction des champs facultatifs marqués `?`.&#10;- Suppression du problème de duplication du nom de fichier.&#10;- Gestion des captures vides ou absentes.&#10;- Détection des expressions régulières sans groupe de capture.&#10;- Poursuite de l'identification si un classeur contient un motif d'identification invalide.&#10;- Blocage du rangement depuis la CLI lorsqu'une valeur obligatoire manque.&#10;- Mise à jour du `README.md`.">
+      <option name="closed" value="true" />
+      <created>1798122260489</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1798122260489</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -394,7 +411,10 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="test subprocess" />
-    <option name="LAST_COMMIT_MESSAGE" value="test subprocess" />
+    <MESSAGE value="étape 1: fixer le nombe maximum de pages à 3" />
+    <MESSAGE value="étape 2: Le cache d'extraction a été simplifié et la gestion des extracteurs corrigée." />
+    <MESSAGE value="étape 3: - Correction des champs facultatifs marqués `?`.&#10;- Suppression du problème de duplication du nom de fichier.&#10;- Gestion des captures vides ou absentes.&#10;- Détection des expressions régulières sans groupe de capture.&#10;- Poursuite de l'identification si un classeur contient un motif d'identification invalide.&#10;- Blocage du rangement depuis la CLI lorsqu'une valeur obligatoire manque.&#10;- Mise à jour du `README.md`." />
+    <option name="LAST_COMMIT_MESSAGE" value="étape 3: - Correction des champs facultatifs marqués `?`.&#10;- Suppression du problème de duplication du nom de fichier.&#10;- Gestion des captures vides ou absentes.&#10;- Détection des expressions régulières sans groupe de capture.&#10;- Poursuite de l'identification si un classeur contient un motif d'identification invalide.&#10;- Blocage du rangement depuis la CLI lorsqu'une valeur obligatoire manque.&#10;- Mise à jour du `README.md`." />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -406,17 +426,17 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/tests/test_document_extraction.py</url>
-          <line>26</line>
+          <line>27</line>
           <option name="timeStamp" value="4" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/tests/test_document_extraction.py</url>
-          <line>71</line>
+          <line>72</line>
           <option name="timeStamp" value="5" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/tests/test_document_extraction.py</url>
-          <line>59</line>
+          <line>60</line>
           <option name="timeStamp" value="7" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -426,7 +446,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/src/document.py</url>
-          <line>70</line>
+          <line>68</line>
           <option name="timeStamp" value="20" />
         </line-breakpoint>
       </breakpoints>

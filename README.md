@@ -165,6 +165,19 @@ python3 src/classement.py /dossier/contenant/pdf/
 python3 src/classement.py /dossier/contenant/pdf/ --ranger
 ```
 
+### Comportement de `--ranger`
+
+Le contrôle vérifie le dossier, le nom, la date de modification et les permissions
+(`0400`). Si le chemin est correct, la date et les permissions sont corrigées sur
+place. Un document déjà conforme reste intact.
+
+Lors d’un déplacement, le programme crée une copie sans écraser de fichier.
+Si `Facture.pdf` existe, il essaie `Facture (2).pdf`, puis `Facture (3).pdf`, etc.
+Ce suffixe reste conforme dans le bon dossier tant que le nom initial est occupé.
+La source est supprimée après vérification de la taille et des métadonnées de
+la copie. Prévoir assez d’espace libre pour une copie du PDF, même sur un seul volume.
+Après une modification, le programme actualise la date de `-classeur.json`.
+
 ### 4. Options avancées
 
 ```bash
