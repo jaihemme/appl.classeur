@@ -108,7 +108,7 @@ def traiter_document(document: Document, classeurs: list[Classeur], ranger: bool
 
 
 @click.command()
-@click.argument("source", type=click.Path(exists=True))
+@click.argument("source", required=False, type=click.Path(exists=True))
 @click.option("-l", "--log", type=click.Choice(tuple(LOG_LEVELS), case_sensitive=False),
               default="none", show_default=True, help="Niveau de journalisation.")
 @click.option("-b", "--base", type=click.Path(exists=True, file_okay=False),
@@ -118,12 +118,50 @@ def traiter_document(document: Document, classeurs: list[Classeur], ranger: bool
 @click.option("-r", "--ranger", is_flag=True, help="Appliquer les corrections proposées.")
 @click.option("-t", "--texte", is_flag=True, help="Afficher le texte extrait.")
 @click.option("--recursif", is_flag=True, help="Inclure les PDF des sous-dossiers.")
-def classement(source: str, log: str, base: Optional[str], extracteur: Optional[str],
-               ranger: bool, texte: bool, recursif: bool):
-    """Contrôle les trois premières pages des PDF de SOURCE. Utiliser --ranger pour les classer."""
+@click.option("--valider", is_flag=True, help="Vérifier tous les -classeur.json de la base sans lire de PDF.")
+def classement(source: Optional[str], log: str, base: Optional[str], extracteur: Optional[str],
+               ranger: bool, texte: bool, recursif: bool, valider: bool):
+    """Contrôle les trois premières pages des PDF de SOURCE ou valide les classeurs.
+
+    SOURCE est obligatoire sauf avec --valider. Sans SOURCE ni --base,
+    la validation part du dossier courant.
+    """
+    if valider and ranger:
+        raise click.UsageError("--valider et --ranger sont incompatibles.")
+    if not valider and source is None:
+        raise click.UsageError("Indique une SOURCE ou utilise --valider.")
     initialise_logging(log)
-    base_recherche = trouver_base_recherche(base, source)
-    classeurs = Classeur.find_classeurs(str(base_recherche))
+    base_recherche = trouver_base_recherche(base, source or ".")
+    erreurs_config = 0
+    avertissements = 0
+
+    def signaler(niveau: int, message: str) -> None:
+        nonlocal erreurs_config, avertissements
+        if niveau >= logging.ERROR:
+            erreurs_config += 1
+            prefixe = "Erreur"
+        else:
+            avertissements += 1
+            prefixe = "Avertissement"
+        click.echo(f"{prefixe} — {message}", err=True)
+
+    try:
+        classeurs = Classeur.find_classeurs(str(base_recherche), signaler)
+    except OSError as erreur:
+        raise click.ClickException(f"Parcours incomplet de la base — {erreur}") from erreur
+    if valider:
+        click.echo(f"Validation des classeurs — {base_recherche}")
+        for classeur in classeurs:
+            click.echo(f"  ✓ {classeur.get_config_path().relative_to(base_recherche)}")
+        total = len(classeurs) + erreurs_config
+        click.echo(f"Bilan — {total} fichiers · valides {len(classeurs)} · "
+                   f"avertissements {avertissements} · erreurs {erreurs_config}")
+        if not total:
+            raise click.ClickException("Aucun fichier -classeur.json trouvé.")
+        if erreurs_config:
+            raise click.exceptions.Exit(1)
+        return
+
     if not classeurs:
         raise click.ClickException(f"Aucun classeur valide dans {base_recherche}")
     try:
@@ -153,7 +191,9 @@ def classement(source: str, log: str, base: Optional[str], extracteur: Optional[
     click.echo(f"\nBilan — {len(fichiers)} PDF · {details}")
     if bilan["à corriger"]:
         click.echo("Utilise --ranger pour appliquer les corrections.")
-    if bilan["non identifiés"] or bilan["erreurs"]:
+    if erreurs_config:
+        click.echo(f"Configurations écartées — {erreurs_config}", err=True)
+    if erreurs_config or bilan["non identifiés"] or bilan["erreurs"]:
         raise click.exceptions.Exit(1)
 
 

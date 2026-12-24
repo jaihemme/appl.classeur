@@ -18,6 +18,18 @@ from classeur import Classeur
 
 logger = logging.getLogger(__name__)
 
+# Les abréviations de %b varient entre macOS et Linux, même en fr_CH.UTF-8.
+MOIS_FR = {
+    nom: numero
+    for numero, variantes in enumerate((
+        ("janvier", "janv"), ("février", "févr", "fevr", "fév", "fevrier"),
+        ("mars",), ("avril", "avr"), ("mai",), ("juin",), ("juillet", "juil", "juill"),
+        ("août", "aout"), ("septembre", "sept"), ("octobre", "oct"),
+        ("novembre", "nov"), ("décembre", "déc", "dec", "decembre"),
+    ), start=1)
+    for nom in variantes
+}
+
 MAX_PAGES = 3
 MODE: int = 0o100400  # 'r--------'
 SWIFTOCR = os.environ.get("SWIFTOCR", "~/.local/bin/swiftocr")
@@ -86,16 +98,13 @@ class Document:
             logger.error("il manque une valeur pour le traitement de la date")
             return None
 
-        # Dictionnaire de conversion des mois en minuscules
-        # pour convertir en numéro du mois (index)
-        table_mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre',
-                      'novembre', 'décembre']
-        date_sub = date_str
-        for index, mois in enumerate(table_mois):
-            date_sub = re.sub(f" {mois} ", f".{index + 1}.", date_str, count=1, flags=re.IGNORECASE)
-            if date_sub != date_str:
-                logger.info(f"transformation date: {date_str} -> {date_sub}")
-                break
+        date_sub = " ".join(unicodedata.normalize("NFC", date_str).split())
+        elements = date_sub.split(" ")
+        if len(elements) in (3, 4):
+            jour, nom_mois, annee, *heure = elements
+            mois = MOIS_FR.get(nom_mois.casefold().removesuffix("."))
+            if mois:
+                date_sub = " ".join([f"{jour}.{mois}.{annee}", *heure])
 
         formats = ["%d.%m.%y", "%d.%m.%Y", "%d.%m.%Y %H:%M:%S", "%d %b %Y"]
         for fmt in formats:
@@ -279,6 +288,11 @@ class Document:
                 partie = self.pattern_values.get(cle.removesuffix("?"))
                 if not partie and cle.endswith("?"):
                     continue
+            elif source == "texte_fixe":
+                textes = classeur.config.texte_fixe
+                partie = textes.get(cle) if isinstance(textes, dict) else None
+                if not isinstance(partie, str) or not partie.strip():
+                    raise ValueError(f"Valeur manquante ou invalide pour texte_fixe.{cle}")
             else:
                 partie = classeur.get_config()[source][cle]
             if not partie:

@@ -53,6 +53,17 @@ docker run --rm \
 
 Tous les arguments passés après le nom de l'image sont transmis à `classement.py`.
 
+### Valider les configurations sans PDF
+
+```bash
+docker run --rm --network none -v "$BASE_DIR:/base:ro" \
+    jaihemme/appl.classeur --valider --base /base
+```
+
+Les sous-dossiers sont inclus automatiquement. Aucun serveur OCR n’est nécessaire.
+Le code de sortie vaut `0` si les seuls diagnostics sont des avertissements,
+`1` en cas d’erreur ou de base vide. L’option `--ranger` est incompatible.
+
 ### Options CLI
 
 | Option         | Description                                                        |
@@ -62,6 +73,7 @@ Tous les arguments passés après le nom de l'image sont transmis à `classement
 | `--extracteur, -e` | Module d'extraction : `mac`, `simple`, `tolerant`                  |
 | `--ranger, -r` | Déplacer et renommer les documents                                 |
 | `--texte, -t`  | Afficher le texte extrait                                          |
+| `--valider` | Vérifier les configurations de la base sans lire de PDF |
 | `--recursif` | Inclure les PDF des sous-dossiers |
 
 La recherche des PDF ignore la casse de l’extension et les liens symboliques
@@ -80,7 +92,7 @@ PDF conformes, à corriger, rangés, non identifiés et en erreur.
 | Code | Signification |
 |---|---|
 | `0` | Contrôle réussi, même si des corrections sont proposées, ou rangement réussi. |
-| `1` | Au moins un document non identifié ou en erreur, aucun PDF ou aucun classeur valide. |
+| `1` | Configuration écartée, aucun classeur valide, aucun PDF ou document non identifié ou en erreur. |
 | `2` | Argument ou option invalide. |
 
 ### Volumes
@@ -131,6 +143,11 @@ Chaque classeur est un dossier contenant un fichier `-classeur.json` :
 - `patterns` : expressions régulières pour extraire des valeurs
 - `nom_fichier` : règles de construction du nom final
   (`[["values", "champ?"]]` — le `?` rend un champ optionnel)
+
+Le contrôle des configurations précède la lecture des PDF. Les clés inconnues
+provoquent un avertissement. Les doublons, les expressions invalides et les
+références introuvables écartent le classeur concerné. Les autres classeurs
+restent actifs et la commande renvoie le code `1` si un classeur a été écarté.
 
 ## Construction de l'image
 

@@ -88,24 +88,67 @@ Un **classeur** est un dossier contenant un fichier de configuration JSON nommé
 | `identification` | list | Liste de motifs pour identifier le document                            |
 | `patterns`       | dict | Expressions régulières pour extraire des valeurs                       |
 | `transform`      | dict | Remplacements de texte dans le nom final                               |
+| `texte_fixe`     | dict | Textes constants à insérer dans le nom du fichier |
 | `nom_fichier`    | list | Règles de construction du nom de fichier                               |
+
+### Vérifier la base sans fournir de PDF
+
+```bash
+# Avec Python, depuis le dépôt
+venv/bin/python src/classement.py --valider --base Finances
+
+# Avec Docker, sur la base définie par BASE_DIR (Finances par défaut)
+./classement.sh --valider
+```
+
+La validation parcourt toujours les sous-dossiers, liste les fichiers acceptés
+et affiche un bilan. Les avertissements seuls donnent le code `0`. Une erreur
+ou l’absence de configuration donne le code `1`. La combinaison avec
+`--ranger` est refusée (code `2`).
+
+En Python, sans `--base`, la commande utilise le dossier de SOURCE ou le dossier
+courant si SOURCE est absent. Le script Docker monte seulement la base en lecture
+seule et ne démarre pas SwiftOCR.
+
+### Validation automatique
+
+Avant de lire les PDF, la CLI vérifie chaque `-classeur.json`. Les diagnostics
+indiquent le chemin et la clé concernée sur la sortie d’erreur, même avec
+`--log none`. Les indices commencent à zéro.
+
+- **Avertissement** — Les clés inconnues et l’ancienne clé `pages` sont ignorées.
+  `commentaires` est accepté sans avertissement. Pour plusieurs notes, utiliser
+  une seule clé avec une liste de chaînes.
+- **Configuration partielle** — Une liste d’identification vide ne reconnaît
+  aucun PDF. Sans `patterns.timestamp` ou sans `nom_fichier`, le classeur
+  peut servir à l’identification mais le rangement est impossible.
+- **Erreur** — Le programme écarte le classeur si le JSON est invalide, si une
+  clé est dupliquée, si une règle a un type incorrect, si l’extracteur est
+  inconnu ou si un motif ou une référence est invalide. Les autres classeurs
+  restent actifs, y compris avec `--ranger`. La commande renvoie le code `1`.
+
+Les références de `nom_fichier` peuvent viser `identification`, `texte_fixe`
+ou `values`. Même une référence facultative comme `ref?` doit correspondre
+à une clé déclarée dans `patterns`. La présence de sa valeur dans le PDF est facultative.
 
 ### Identification et valeurs extraites
 
 La recherche visite la base puis chaque sous-dossier par ordre de nom, en profondeur.
 Le premier classeur dont tous les motifs d’identification correspondent au texte
 est retenu. La recherche ignore la casse. Un motif d’identification invalide
-écarte le classeur concerné et déclenche un message dans le journal.
+écarte le classeur concerné dès le chargement.
 
 Chaque expression de `patterns` doit contenir un groupe de capture. Sa première
 capture fournit la valeur. Une capture vide ou composée uniquement d’espaces
 compte comme absente. Le rangement exige un `timestamp` et un nom non vide.
 Exemples de dates acceptées pour `timestamp` — `01.02.2025`, `01.02.25`,
-`01.02.2025 14:30:00` et `1 février 2025`.
+`01.02.2025 14:30:00` et `1 février 2025`. Les mois français abrégés sont
+acceptés avec ou sans point, par exemple `30 nov. 2026` et `30 nov 2026`.
 
 ### Construction du nom de fichier
 
 Le nom est construit à partir de la liste `nom_fichier` :
+- `[["texte_fixe", "text1"]]` → insère « Impôt » si le JSON contient `"texte_fixe": {"text1": "Impôt"}`
 - `[["identification", 0]]` → premier élément de la liste `identification`
 - `[["values", "titre"]]` → valeur extraite avec le pattern `titre`
 - `[["values", "champ?"]]` → champ optionnel (le `?` rend le champ optionnel)
@@ -189,12 +232,13 @@ python3 src/classement.py /dossier/ --ranger --log info --base /classeurs/ --ext
 
 | Option             | Type   | Description                                                        |
 |--------------------|--------|--------------------------------------------------------------------|
-| `SOURCE`           | path   | Fichier PDF ou dossier à traiter (argument obligatoire)            |
+| `SOURCE`           | path   | Fichier PDF ou dossier à traiter (facultatif avec `--valider`)            |
 | `--log, -l`        | choice | Niveau de journalisation: `info`, `warn`, `error`, `debug`, `none` |
 | `--base, -b`       | path   | Dossier racine des classeurs (défaut: dossier de la source)        |
 | `--extracteur, -e` | choice | Extracteur: `mac`, `simple`, `tolerant`                            |
 | `--ranger, -r`     | flag   | Déplacer et renommer les documents                                 |
 | `--texte, -t`      | flag   | Afficher le texte extrait                                          |
+| `--valider` | Vérifier les configurations de la base sans lire de PDF |
 | `--recursif` | Inclure les PDF des sous-dossiers |
 
 La recherche des PDF ignore la casse de l’extension et les liens symboliques
@@ -213,7 +257,7 @@ PDF conformes, à corriger, rangés, non identifiés et en erreur.
 | Code | Signification |
 |---|---|
 | `0` | Contrôle réussi, même si des corrections sont proposées, ou rangement réussi. |
-| `1` | Au moins un document non identifié ou en erreur, aucun PDF ou aucun classeur valide. |
+| `1` | Configuration écartée, aucun classeur valide, aucun PDF ou document non identifié ou en erreur. |
 | `2` | Argument ou option invalide. |
 
 Sans `--base`, les classeurs sont recherchés dans le dossier de la source

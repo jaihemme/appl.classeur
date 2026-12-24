@@ -2,6 +2,7 @@
 """Tests pour la classe Document."""
 
 import os
+from datetime import datetime
 import pytest
 import tempfile
 from pathlib import Path
@@ -101,3 +102,20 @@ class TestDocument:
             assert doc.name == "custom_name"
         finally:
             os.unlink(temp_pdf)
+
+
+@pytest.mark.parametrize("texte", ["30 nov. 2026", "30 nov 2026", "30 NOVEMBRE 2026", "30\u202fNOV.\u00a02026"])
+def test_date_fairtiq(texte):
+    assert Document.convertir_date(texte) == datetime(2026, 11, 30)
+
+
+@pytest.mark.parametrize("mois,nom", list(enumerate(
+    "janv. févr. mars avr. mai juin juil. août sept. oct. nov. déc.".split(), start=1
+)))
+def test_mois_francais(mois, nom):
+    assert Document.convertir_date(f"1 {nom} 2026") == datetime(2026, mois, 1)
+
+
+def test_date_invalide_et_heure():
+    assert Document.convertir_date("31 nov. 2026") is None
+    assert Document.convertir_date("29 févr. 2024 09:15:00") == datetime(2024, 2, 29, 9, 15)

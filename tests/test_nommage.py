@@ -84,3 +84,23 @@ def test_pas_de_rangement_si_champ_manquant(cas):
     assert resultat.exit_code == 1, resultat.output
     assert "Rangement impossible" in resultat.output
     ranger.assert_not_called()
+
+
+def test_texte_fixe_depuis_json(cas):
+    doc, classeur = cas
+    classeur.get_config_path().write_text(json.dumps({
+        "texte_fixe": {"text1": "Impôt"},
+        "patterns": {"annee": r"Total payable au \d{2}\.\d{2}\.(\d{4})", "titre": "(AUTO)"},
+        "nom_fichier": [["texte_fixe", "text1"], ["values", "annee"], ["values", "titre"]],
+    }), encoding="utf-8")
+    doc.texte = "AUTO Total payable au 31.01.2027"
+    doc.classement(Classeur.from_directory(str(classeur.path)))
+    assert doc.nom_fichier == "Impôt 2027 AUTO.pdf"
+
+
+def test_texte_fixe_absent(cas):
+    doc, classeur = cas
+    classeur.config.nom_fichier.insert(0, ["texte_fixe", "text1"])
+    with pytest.raises(ValueError, match="texte_fixe.*text1"):
+        doc.classement(classeur)
+    assert doc.nom_fichier is None

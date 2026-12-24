@@ -4,14 +4,15 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="75e45d19-539a-4dc0-aab5-8715b88b7a3f" name="Changes" comment="étape 6:">
+    <list default="true" id="75e45d19-539a-4dc0-aab5-8715b88b7a3f" name="Changes" comment="étape 6: ### Nettoyage du code&#10;&#10;- Simplification des cinq scripts Python.&#10;- Suppression du code inutilisé et des commentaires obsolètes.&#10;- Correction des valeurs par défaut de `ClasseurConfig`.&#10;- Simplification de la journalisation et séparation des diagnostics sur `stderr`.&#10;- Correction du chemin par défaut de SwiftOCR.&#10;- Recherche des classeurs dans un ordre déterministe.&#10;- Suppression du chemin personnel codé en dur dans `classement.sh`.&#10;&#10;### Documentation&#10;&#10;- Révision du [README.md](README.md).&#10;- Actualisation de [dockerhub-overview.md](dockerhub-overview.md).&#10;- Correction des exemples JSON.&#10;- Ajout des instructions d'installation, de diagnostic et de tests.">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dockerhub-overview.md" beforeDir="false" afterPath="$PROJECT_DIR$/dockerhub-overview.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/classement.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/classement.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/classeur.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/classeur.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/document.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/document.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/extraire_text.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/extraire_text.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/logging_config.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/logging_config.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_classeur.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_classeur.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_document_extraction.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_document_extraction.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_document.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_document.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_nommage.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_nommage.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -54,22 +55,22 @@
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
       <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0000000059477865" />
-      <entry key="S5" value="1.0005125569744253" />
-      <entry key="S10" value="1.0226397211652425" />
-      <entry key="S30" value="1.2829647656155105" />
-      <entry key="S60" value="1.5431371854215121" />
-      <entry key="M2" value="2.019147295425952" />
-      <entry key="M5" value="6.260371699605532" />
-      <entry key="M10" value="17.581930098468167" />
-      <entry key="M15" value="27.564604629813154" />
-      <entry key="M30" value="45.38021438853755" />
-      <entry key="H1" value="59.199978763858105" />
-      <entry key="H2" value="67.88244288500543" />
-      <entry key="H4" value="73.40132553593844" />
-      <entry key="D1" value="102.33575754006414" />
-      <entry key="W1" value="273.76202037935536" />
+      <entry key="MS500" value="1.0000000000000064" />
+      <entry key="S2" value="1.0006380589533204" />
+      <entry key="S5" value="1.1022903288870116" />
+      <entry key="S10" value="1.5959655904007275" />
+      <entry key="S30" value="3.588318211032004" />
+      <entry key="S60" value="5.142926608915677" />
+      <entry key="M2" value="6.6135331502371395" />
+      <entry key="M5" value="11.298559137627118" />
+      <entry key="M10" value="18.067419313279707" />
+      <entry key="M15" value="23.06113490011356" />
+      <entry key="M30" value="37.240743010872606" />
+      <entry key="H1" value="60.878561494581824" />
+      <entry key="H2" value="85.7809089214628" />
+      <entry key="H4" value="104.90006130579798" />
+      <entry key="D1" value="148.67249616166941" />
+      <entry key="W1" value="323.131987854955" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -79,35 +80,35 @@
       <entry key="S10" value="0.0" />
       <entry key="S30" value="0.0" />
       <entry key="S60" value="0.0" />
-      <entry key="M2" value="5.864884761413876E-216" />
-      <entry key="M5" value="1.5274414908005082E-86" />
-      <entry key="M10" value="2.197123929361402E-43" />
-      <entry key="M15" value="5.499568471690096E-29" />
-      <entry key="M30" value="1.4315903399350188E-14" />
-      <entry key="H1" value="2.3660457059050062E-7" />
-      <entry key="H2" value="9.697643266812656E-4" />
-      <entry key="H4" value="0.062230155908151404" />
-      <entry key="D1" value="3.2550216997878065" />
-      <entry key="W1" value="51.329422786596986" />
+      <entry key="M2" value="3.665830041221248E-228" />
+      <entry key="M5" value="2.0059944196087285E-91" />
+      <entry key="M10" value="7.962274075104361E-46" />
+      <entry key="M15" value="1.2975287591863692E-30" />
+      <entry key="M30" value="2.1989378192757273E-15" />
+      <entry key="H1" value="9.272999248406065E-8" />
+      <entry key="H2" value="6.071063168841017E-4" />
+      <entry key="H4" value="0.0492379726471223" />
+      <entry key="D1" value="3.130428343607824" />
+      <entry key="W1" value="51.044027581069315" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9592641193252643" />
-      <entry key="MS500" value="0.9917167307382933" />
-      <entry key="S2" value="0.9979227249344819" />
-      <entry key="S5" value="0.999680700032384" />
-      <entry key="S10" value="1.0222145056887715" />
-      <entry key="S30" value="1.2827869228506241" />
-      <entry key="S60" value="1.5430303382237622" />
-      <entry key="M2" value="2.0190784486782865" />
-      <entry key="M5" value="6.260284396225431" />
-      <entry key="M10" value="17.581794718454894" />
-      <entry key="M15" value="27.564457337279357" />
-      <entry key="M30" value="45.380088399106995" />
-      <entry key="H1" value="59.199895347949756" />
-      <entry key="H2" value="67.88336329440529" />
-      <entry key="H4" value="73.4634980140483" />
-      <entry key="D1" value="105.59054744217828" />
-      <entry key="W1" value="325.09105193970436" />
+      <entry key="MS100" value="0.9726549474122855" />
+      <entry key="MS500" value="0.9944701686732208" />
+      <entry key="S2" value="0.9992515720204083" />
+      <entry key="S5" value="1.1016607908811462" />
+      <entry key="S10" value="1.595458362496613" />
+      <entry key="S30" value="3.5878302157103854" />
+      <entry key="S60" value="5.142541773089353" />
+      <entry key="M2" value="6.6132723912191205" />
+      <entry key="M5" value="11.298371159317568" />
+      <entry key="M10" value="18.067265322605238" />
+      <entry key="M15" value="23.06100302902287" />
+      <entry key="M30" value="37.240636319545814" />
+      <entry key="H1" value="60.878474289119154" />
+      <entry key="H2" value="85.7814537815053" />
+      <entry key="H4" value="104.949236678821" />
+      <entry key="D1" value="151.80269854478087" />
+      <entry key="W1" value="374.1756259458628" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -412,7 +413,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798122667339</updated>
     </task>
-    <option name="localTasksCounter" value="7" />
+    <task id="LOCAL-00007" summary="étape 6: ### Nettoyage du code&#10;&#10;- Simplification des cinq scripts Python.&#10;- Suppression du code inutilisé et des commentaires obsolètes.&#10;- Correction des valeurs par défaut de `ClasseurConfig`.&#10;- Simplification de la journalisation et séparation des diagnostics sur `stderr`.&#10;- Correction du chemin par défaut de SwiftOCR.&#10;- Recherche des classeurs dans un ordre déterministe.&#10;- Suppression du chemin personnel codé en dur dans `classement.sh`.&#10;&#10;### Documentation&#10;&#10;- Révision du [README.md](README.md).&#10;- Actualisation de [dockerhub-overview.md](dockerhub-overview.md).&#10;- Correction des exemples JSON.&#10;- Ajout des instructions d'installation, de diagnostic et de tests.">
+      <option name="closed" value="true" />
+      <created>1798123041481</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1798123041481</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -436,7 +445,8 @@
     <MESSAGE value="étape 3: - Correction des champs facultatifs marqués `?`.&#10;- Suppression du problème de duplication du nom de fichier.&#10;- Gestion des captures vides ou absentes.&#10;- Détection des expressions régulières sans groupe de capture.&#10;- Poursuite de l'identification si un classeur contient un motif d'identification invalide.&#10;- Blocage du rangement depuis la CLI lorsqu'une valeur obligatoire manque.&#10;- Mise à jour du `README.md`." />
     <MESSAGE value="étape 4: Le rangement est désormais sécurisé et idempotent." />
     <MESSAGE value="étape 5: - Activation de `--texte` avec affichage unique par méthode d'extraction.&#10;- Reconnaissance de toutes les variantes d'extension PDF, indépendamment de la casse.&#10;- Traitement des fichiers dans un ordre déterministe.&#10;- Ajout de `--recursif` pour inclure explicitement les sous-dossiers.&#10;- Poursuite du traitement après une erreur individuelle.&#10;- Arrêt du serveur SwiftOCR même en cas d'échec du conteneur Docker.&#10;- Validation des arguments et suppression du code de traçage inutilisé." />
-    <option name="LAST_COMMIT_MESSAGE" value="étape 5: - Activation de `--texte` avec affichage unique par méthode d'extraction.&#10;- Reconnaissance de toutes les variantes d'extension PDF, indépendamment de la casse.&#10;- Traitement des fichiers dans un ordre déterministe.&#10;- Ajout de `--recursif` pour inclure explicitement les sous-dossiers.&#10;- Poursuite du traitement après une erreur individuelle.&#10;- Arrêt du serveur SwiftOCR même en cas d'échec du conteneur Docker.&#10;- Validation des arguments et suppression du code de traçage inutilisé." />
+    <MESSAGE value="étape 6: ### Nettoyage du code&#10;&#10;- Simplification des cinq scripts Python.&#10;- Suppression du code inutilisé et des commentaires obsolètes.&#10;- Correction des valeurs par défaut de `ClasseurConfig`.&#10;- Simplification de la journalisation et séparation des diagnostics sur `stderr`.&#10;- Correction du chemin par défaut de SwiftOCR.&#10;- Recherche des classeurs dans un ordre déterministe.&#10;- Suppression du chemin personnel codé en dur dans `classement.sh`.&#10;&#10;### Documentation&#10;&#10;- Révision du [README.md](README.md).&#10;- Actualisation de [dockerhub-overview.md](dockerhub-overview.md).&#10;- Correction des exemples JSON.&#10;- Ajout des instructions d'installation, de diagnostic et de tests." />
+    <option name="LAST_COMMIT_MESSAGE" value="étape 6: ### Nettoyage du code&#10;&#10;- Simplification des cinq scripts Python.&#10;- Suppression du code inutilisé et des commentaires obsolètes.&#10;- Correction des valeurs par défaut de `ClasseurConfig`.&#10;- Simplification de la journalisation et séparation des diagnostics sur `stderr`.&#10;- Correction du chemin par défaut de SwiftOCR.&#10;- Recherche des classeurs dans un ordre déterministe.&#10;- Suppression du chemin personnel codé en dur dans `classement.sh`.&#10;&#10;### Documentation&#10;&#10;- Révision du [README.md](README.md).&#10;- Actualisation de [dockerhub-overview.md](dockerhub-overview.md).&#10;- Correction des exemples JSON.&#10;- Ajout des instructions d'installation, de diagnostic et de tests." />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -468,7 +478,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/src/document.py</url>
-          <line>67</line>
+          <line>79</line>
           <option name="timeStamp" value="20" />
         </line-breakpoint>
       </breakpoints>

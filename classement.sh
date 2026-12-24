@@ -4,12 +4,18 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-which python || source venv/bin/activate || echo "❌ pas d'environnement python"
 IMAGE="${IMAGE:-appl.classeur}"
 SOURCE_DIR="${SOURCE_DIR:-$HOME/Desktop/A_classer}"
 BASE_DIR="${BASE_DIR:-$HOME/iCloud/Finances/}"
 
-if [ ! -d "$SOURCE_DIR" ]; then
+validation=false
+for argument in "$@"; do
+    if [[ "$argument" == "--valider" ]]; then
+        validation=true
+    fi
+done
+
+if [[ "$validation" == false && ! -d "$SOURCE_DIR" ]]; then
     echo "❌ Le dossier source n'existe pas: $SOURCE_DIR" >&2
     exit 1
 fi
@@ -18,12 +24,17 @@ if [ ! -d "$BASE_DIR" ]; then
     exit 1
 fi
 
-echo "ℹ️ liste des documents à classer:"
-ls -l "$SOURCE_DIR"
-
 echo "🏗️  Construction de l'image $IMAGE..."
 orb start docker  # lance docker au cas où
 docker build -t "$IMAGE" .
+
+if [[ "$validation" == true ]]; then
+    exec docker run --rm --network none -v "$BASE_DIR:/base:ro" "$IMAGE" --base /base "$@"
+fi
+
+echo "ℹ️ liste des documents à classer:"
+ls -l "$SOURCE_DIR"
+which python || source venv/bin/activate || echo "❌ pas d'environnement python"
 
 # lance le serveur swiftocr
 nc -4zv localhost 8765 && pkill -f swiftocr_server.py && echo "⚠️ ancien processus swiftocr_server.py stoppé"

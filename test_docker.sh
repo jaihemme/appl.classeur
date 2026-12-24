@@ -19,7 +19,14 @@ IMAGE="${IMAGE:-appl-classeur}"
 SOURCE_DIR="${SOURCE_DIR:-$PWD/test/in}"
 BASE_DIR="${BASE_DIR:-$PWD/test}"
 
-if [ ! -d "$SOURCE_DIR" ]; then
+validation=false
+for argument in "$@"; do
+    if [[ "$argument" == "--valider" ]]; then
+        validation=true
+    fi
+done
+
+if [[ "$validation" == false && ! -d "$SOURCE_DIR" ]]; then
     echo "❌ Le dossier source n'existe pas: $SOURCE_DIR" >&2
     exit 1
 fi
@@ -30,6 +37,10 @@ fi
 
 echo "🏗️  Construction de l'image $IMAGE..."
 docker build -t "$IMAGE" .
+
+if [[ "$validation" == true ]]; then
+    exec docker run --rm --network none -v "$BASE_DIR:/base:ro" "$IMAGE" --base /base "$@"
+fi
 
 echo "🐳 Test: source=$SOURCE_DIR base=$BASE_DIR"
 if [ $# -gt 0 ]; then
