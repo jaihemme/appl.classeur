@@ -53,6 +53,18 @@ docker run --rm \
 
 Tous les arguments passés après le nom de l'image sont transmis à `classement.py`.
 
+### Créer un classeur
+
+```bash
+docker run --rm -it --add-host=host.docker.internal:host-gateway \
+    -v "$SOURCE_DIR:/source:ro" -v "$BASE_DIR:/base" \
+    jaihemme/appl.classeur /source --base /base --nouveau-classeur "Factures/Exemple"
+```
+
+Choisir le PDF, les expressions d’identification et la date, puis confirmer
+le nom proposé. La commande crée le JSON sans déplacer le PDF ni remplacer
+une configuration existante.
+
 ### Valider les configurations sans PDF
 
 ```bash
@@ -73,6 +85,7 @@ Le code de sortie vaut `0` si les seuls diagnostics sont des avertissements,
 | `--extracteur, -e` | Module d'extraction : `mac`, `simple`, `tolerant`                  |
 | `--ranger, -r` | Déplacer et renommer les documents                                 |
 | `--texte, -t`  | Afficher le texte extrait                                          |
+| `--nouveau-classeur DOSSIER` | Créer une configuration interactive à partir d’un PDF |
 | `--valider` | Vérifier les configurations de la base sans lire de PDF |
 | `--recursif` | Inclure les PDF des sous-dossiers |
 

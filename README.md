@@ -35,8 +35,8 @@ python3 src/extraire_text.py mon_document.pdf --module simple --pages 2
 
 ## Développement et tests
 
-Les cinq modules de `src/` couvrent la CLI (`classement.py`), la configuration
-(`classeur.py`), les opérations sur les PDF (`document.py`), le diagnostic
+Les six modules de `src/` couvrent la CLI (`classement.py`), la configuration
+(`classeur.py`), la création guidée (`nouveau_classeur.py`), les opérations sur les PDF (`document.py`), le diagnostic
 (`extraire_text.py`) et la journalisation (`logging_config.py`).
 
 ```bash
@@ -90,6 +90,34 @@ Un **classeur** est un dossier contenant un fichier de configuration JSON nommé
 | `transform`      | dict | Remplacements de texte dans le nom final                               |
 | `texte_fixe`     | dict | Textes constants à insérer dans le nom du fichier |
 | `nom_fichier`    | list | Règles de construction du nom de fichier                               |
+
+### Créer un classeur à partir d’un PDF
+
+```bash
+# Choisir un PDF du dossier d’entrée dans le terminal
+./classement.sh --nouveau-classeur "Factures/Exemple"
+
+# Ou désigner directement un PDF avec Python
+venv/bin/python src/classement.py facture.pdf --base Finances --nouveau-classeur "Factures/Exemple"
+```
+
+Le dossier est relatif à la base. Sans `--base`, la CLI Python utilise le dossier
+du PDF ou le dossier source. Le mode de création essaie `simple` puis SwiftOCR
+si le PDF ne contient pas de texte. Utiliser `-e` pour choisir la méthode initiale.
+
+1. Afficher le texte dans un terminal privé si nécessaire. Choisir un titre fixe et une description.
+2. Saisir une ou plusieurs expressions littérales présentes dans le document, par exemple
+   le fournisseur puis « Facture ». Éviter les données qui changent à chaque facture.
+   Terminer par une ligne vide.
+3. Choisir la date d’émission et vérifier le libellé qui la précède. Un libellé stable
+   comme « Date de facturation » aide à la distinguer de l’échéance.
+4. Vérifier le JSON et le nom proposé, par exemple `Facture Exemple 30 nov. 2026.pdf`.
+   Confirmer avec `y`. Entrée annule la création.
+
+L’assistant crée uniquement le dossier et son `-classeur.json`. Une configuration
+existante est préservée. Le PDF reste en place. Tester ensuite le classement sur
+un second document avant d’utiliser `--ranger`. La création est incompatible
+avec `--ranger` et `--valider`.
 
 ### Vérifier la base sans fournir de PDF
 
@@ -238,6 +266,7 @@ python3 src/classement.py /dossier/ --ranger --log info --base /classeurs/ --ext
 | `--extracteur, -e` | choice | Extracteur: `mac`, `simple`, `tolerant`                            |
 | `--ranger, -r`     | flag   | Déplacer et renommer les documents                                 |
 | `--texte, -t`      | flag   | Afficher le texte extrait                                          |
+| `--nouveau-classeur DOSSIER` | Créer une configuration interactive à partir d’un PDF |
 | `--valider` | Vérifier les configurations de la base sans lire de PDF |
 | `--recursif` | Inclure les PDF des sous-dossiers |
 

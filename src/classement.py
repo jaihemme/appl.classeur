@@ -12,6 +12,7 @@ import click
 from classeur import Classeur
 from document import Document
 from logging_config import LOG_LEVELS, setup_logging_from_cli
+from nouveau_classeur import configurer_classeur
 
 
 logger = logging.getLogger(__name__)
@@ -119,19 +120,31 @@ def traiter_document(document: Document, classeurs: list[Classeur], ranger: bool
 @click.option("-t", "--texte", is_flag=True, help="Afficher le texte extrait.")
 @click.option("--recursif", is_flag=True, help="Inclure les PDF des sous-dossiers.")
 @click.option("--valider", is_flag=True, help="Vérifier tous les -classeur.json de la base sans lire de PDF.")
+@click.option("--nouveau-classeur", type=click.Path(file_okay=False, path_type=Path),
+              metavar="DOSSIER", help="Créer un classeur dans la base à partir d’un PDF témoin.")
 def classement(source: Optional[str], log: str, base: Optional[str], extracteur: Optional[str],
-               ranger: bool, texte: bool, recursif: bool, valider: bool):
+               ranger: bool, texte: bool, recursif: bool, valider: bool, nouveau_classeur: Optional[Path]):
     """Contrôle les trois premières pages des PDF de SOURCE ou valide les classeurs.
 
     SOURCE est obligatoire sauf avec --valider. Sans SOURCE ni --base,
     la validation part du dossier courant.
     """
+    if nouveau_classeur is not None and (valider or ranger):
+        raise click.UsageError("--nouveau-classeur est incompatible avec --valider et --ranger.")
     if valider and ranger:
         raise click.UsageError("--valider et --ranger sont incompatibles.")
     if not valider and source is None:
         raise click.UsageError("Indique une SOURCE ou utilise --valider.")
     initialise_logging(log)
     base_recherche = trouver_base_recherche(base, source or ".")
+    if nouveau_classeur is not None:
+        try:
+            fichiers = trouver_fichiers_pdf(source, recursif)
+            configurer_classeur(fichiers, base_recherche, nouveau_classeur, extracteur, texte)
+        except (OSError, ValueError) as erreur:
+            raise click.ClickException(str(erreur)) from erreur
+        return
+
     erreurs_config = 0
     avertissements = 0
 

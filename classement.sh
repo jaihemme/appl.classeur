@@ -9,9 +9,12 @@ SOURCE_DIR="${SOURCE_DIR:-$HOME/Desktop/A_classer}"
 BASE_DIR="${BASE_DIR:-$HOME/iCloud/Finances/}"
 
 validation=false
+creation=false
 for argument in "$@"; do
     if [[ "$argument" == "--valider" ]]; then
         validation=true
+    elif [[ "$argument" == "--nouveau-classeur" || "$argument" == --nouveau-classeur=* ]]; then
+        creation=true
     fi
 done
 
@@ -45,9 +48,15 @@ echo "👻 swiftocr_server.py lancé ($pid)"
 
 echo "🐳 $IMAGE: source=$SOURCE_DIR base=$BASE_DIR"
 # Tous les arguments sont transmis à classement.py
-docker run --rm \
+options=(--rm -v "$SOURCE_DIR:/source")
+if [[ "$creation" == true ]]; then
+    options=(--rm -i -v "$SOURCE_DIR:/source:ro")
+    if [[ -t 0 && -t 1 ]]; then
+        options+=(-t)
+    fi
+fi
+docker run "${options[@]}" \
     --add-host=host.docker.internal:host-gateway \
-    -v "$SOURCE_DIR:/source" \
     -v "$BASE_DIR:/base" \
     "$IMAGE" \
      /source --base /base -l warn "$@"
