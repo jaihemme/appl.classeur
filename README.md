@@ -161,6 +161,9 @@ python3 src/extraire_text.py mon_document.pdf --pages 1
 # Vérifier tous les PDF d'un dossier
 python3 src/classement.py /dossier/contenant/pdf/
 
+# Inclure les sous-dossiers lors du contrôle
+python3 src/classement.py /dossier/contenant/pdf/ --recursif
+
 # Classer automatiquement (déplacer et renommer)
 python3 src/classement.py /dossier/contenant/pdf/ --ranger
 ```
@@ -202,6 +205,26 @@ python3 src/classement.py /dossier/ --ranger --log info --base /classeurs/ --ext
 | `--extracteur, -e` | choice | Extracteur: `mac`, `simple`, `tolerant`                            |
 | `--ranger, -r`     | flag   | Déplacer et renommer les documents                                 |
 | `--texte, -t`      | flag   | Afficher le texte extrait                                          |
+| `--recursif` | Inclure les PDF des sous-dossiers |
+
+La recherche des PDF ignore la casse de l’extension et les liens symboliques
+rencontrés dans le dossier. Elle se limite au premier niveau par défaut.
+Avec `--recursif`, les sous-dossiers sont inclus, même les classeurs déjà remplis.
+La recherche des fichiers `-classeur.json` reste récursive dans tous les cas.
+
+`--texte` affiche le texte normalisé une fois par méthode utilisée pour chaque
+PDF, même sans correspondance. La sortie peut contenir des données personnelles.
+
+### Bilan et codes de sortie
+
+Le traitement continue après une erreur sur un document. Le bilan distingue les
+PDF conformes, à corriger, rangés, non identifiés et en erreur.
+
+| Code | Signification |
+|---|---|
+| `0` | Contrôle réussi, même si des corrections sont proposées, ou rangement réussi. |
+| `1` | Au moins un document non identifié ou en erreur, aucun PDF ou aucun classeur valide. |
+| `2` | Argument ou option invalide. |
 
 Sans `--base`, les classeurs sont recherchés dans le dossier de la source
 (dossier parent si la source est un fichier).

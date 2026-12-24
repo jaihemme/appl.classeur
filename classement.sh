@@ -42,6 +42,7 @@ docker build -t "$IMAGE" .
 nc -4zv localhost 8765 && pkill -f swiftocr_server.py && echo "⚠️ ancien processus swiftocr_server.py stoppé"
 SOURCE=$SOURCE_DIR SWIFTOCR="/Users/yogi/Docker/appl.classeur/swiftocr" python swiftocr_server.py &
 pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
 echo "👻 swiftocr_server.py lancé ($pid)"
 
 echo "🐳 $IMAGE: source=$SOURCE_DIR base=$BASE_DIR"
@@ -52,7 +53,3 @@ docker run --rm \
     -v "$BASE_DIR:/base" \
     "$IMAGE" \
      /source --base /base -l warn "$@"
-
-# arrêt du serveur swiftocr
-echo -n "👻 swiftocr_server.py va être stoppé ... "
-kill $pid && echo "OK" || echo "ERROR"

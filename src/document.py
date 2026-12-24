@@ -160,6 +160,11 @@ class Document:
         self.extracteur_utilise = methode
         return self.texte
 
+    @property
+    def texte_disponible(self) -> bool:
+        """Au moins une méthode a produit du texte pour ce document."""
+        return any(self._cache.values())
+
     def _extraire(self, methode: str) -> Optional[str]:
         """Mémorise aussi les essais sans texte pour éviter de les répéter."""
         if methode not in self._cache:

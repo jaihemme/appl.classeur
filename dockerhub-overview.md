@@ -59,9 +59,29 @@ Tous les arguments passés après le nom de l'image sont transmis à `classement
 |----------------|--------------------------------------------------------------------|
 | `--log, -l`    | Niveau de journalisation : `info`, `warn`, `error`, `debug`, `none`|
 | `--base, -b`   | Dossier racine des classeurs (défaut : `/base`)                    |
-| `--module, -m` | Module d'extraction : `mac`, `simple`, `tolerant`                  |
+| `--extracteur, -e` | Module d'extraction : `mac`, `simple`, `tolerant`                  |
 | `--ranger, -r` | Déplacer et renommer les documents                                 |
 | `--texte, -t`  | Afficher le texte extrait                                          |
+| `--recursif` | Inclure les PDF des sous-dossiers |
+
+La recherche des PDF ignore la casse de l’extension et les liens symboliques
+rencontrés dans le dossier. Elle se limite au premier niveau par défaut.
+Avec `--recursif`, les sous-dossiers sont inclus, même les classeurs déjà remplis.
+La recherche des fichiers `-classeur.json` reste récursive dans tous les cas.
+
+`--texte` affiche le texte normalisé une fois par méthode utilisée pour chaque
+PDF, même sans correspondance. La sortie peut contenir des données personnelles.
+
+### Bilan et codes de sortie
+
+Le traitement continue après une erreur sur un document. Le bilan distingue les
+PDF conformes, à corriger, rangés, non identifiés et en erreur.
+
+| Code | Signification |
+|---|---|
+| `0` | Contrôle réussi, même si des corrections sont proposées, ou rangement réussi. |
+| `1` | Au moins un document non identifié ou en erreur, aucun PDF ou aucun classeur valide. |
+| `2` | Argument ou option invalide. |
 
 ### Volumes
 
@@ -94,7 +114,7 @@ Chaque classeur est un dossier contenant un fichier `-classeur.json` :
 ```json
 {
   "description": "Factures d'assurance voiture",
-  "module": "mac",
+  "extracteur": "mac",
   "identification": ["Facture des primes", "TOYOTA"],
   "patterns": {
     "titre": "(Facture des primes)",
