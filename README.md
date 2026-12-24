@@ -292,6 +292,10 @@ Le choix de l'extracteur: valeur de `--extracteur` (CLI), sinon valeur
 ne donnent aucun texte (p. ex. PDF image), l'extraction bascule
 automatiquement sur `mac`.
 
+Chaque classeur peut choisir sa méthode indépendamment. Pour un même document,
+chaque méthode est exécutée au plus une fois, même si elle ne produit aucun texte.
+Si SwiftOCR ne renvoie rien, le classement continue avec les classeurs suivants.
+
 ---
 
 ## 📝 Symboles

@@ -110,8 +110,7 @@ def identifier_document(document: Document, classeurs: list) -> Optional[Classeu
     for classeur in classeurs:
         texte = document.extract_text(classeur)
         if texte is None:
-            print(f"  ❌ aucun texte extrait du document: {document.name}")
-            return None
+            continue
 
         if classeur.can_identify_document(texte):
             logger.info(f"document {document.name} identifié dans le classeur {classeur}")

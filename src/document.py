@@ -2,7 +2,7 @@
 """Module représentant un document PDF à classifier."""
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 import unicodedata
@@ -60,10 +60,8 @@ class Document:
     permission_fichier_ok: bool = False
     classeur_ok: bool = False
 
-    # sauvegardes
-    texte_simple: str = ''
-    texte_tolerant: str = ''
-    texte_mac: str = ''
+    extracteur_utilise: Optional[str] = field(default=None, init=False)
+    _cache: dict[str, Optional[str]] = field(default_factory=dict, init=False, repr=False)
 
     def __post_init__(self):
         """Initialisation après la création de l'instance."""
@@ -139,75 +137,37 @@ class Document:
         logger.debug(f"document créé: {path_obj}")
         return cls(path_obj)
 
-    def extract_text(self, classeur: Classeur) -> Optional[str]:
-        """extrait le texte du document pdf avec swiftocr ou pdfplumer
-        - vérification du suffixe .pdf
-        - si extracteur est simple ou tolerant: extraire avec pdfplumer
-        -   si texte, retourne texte
-        -  extracteur is None ou mac, ou pas de texte avec pdfplumber: extraire avec swiftocr
-
-        Returns:
-            Texte extrait du PDF, ou None en cas d'erreur
-        """
-
+    def extract_text(self, classeur: Optional[Classeur] = None) -> Optional[str]:
+        """Sélectionne la méthode pour ce classeur sans changer le choix de la CLI."""
+        self.texte = None
+        self.extracteur_utilise = None
         if self.extension != '.pdf':
             logger.error("le fichier n'est pas un PDF")
             return None
-        logger.debug("extraction de texte: vérifier les sauvegardes")
-        # mettre les valeurs par défaut si elles n'ont pas été spécifiées en argument
-        if self.extracteur is None:
-            self.extracteur = classeur.config.extracteur or "mac"  # valeur du classeur ou par défaut
-        # vérifier les sauvegardes
-        if self.extracteur == 'simple' and self.texte_simple:
-            logger.debug("reprise de la sauvegarde texte_simple")
-            self.texte = self.texte_simple
-        if self.extracteur == 'tolerant' and self.texte_tolerant:
-            logger.debug("reprise de la sauvegarde texte_tolerant")
-            self.texte = self.texte_tolerant
-        if self.extracteur == 'mac' and self.texte_mac:
-            logger.debug("reprise de la sauvegarde texte_mac")
-            self.texte = self.texte_mac
-        if self.texte:
-            return self.texte
 
-        logger.debug(f"extraction de texte ({self.pages} page(s)) avec la méthode {self.extracteur} ...")
-        texte:Optional[str] = None
-        if self.extracteur == 'simple' or self.extracteur == "tolerant":
-            texte = self.extract_text_pdf()
-            if texte:
-                if self.extracteur == "simple":
-                    self.texte_simple = texte
-                if self.extracteur == "tolerant":
-                    self.texte_tolerant = texte
-            else:
-                logger.info(f"aucun texte extrait avec '{self.extracteur}' -> essai avec 'mac'")
+        methode = self.extracteur or (classeur.config.extracteur if classeur else None) or "mac"
+        if methode not in ("simple", "tolerant", "mac"):
+            logger.warning("extracteur inconnu %s, utilisation de SwiftOCR", methode)
+            methode = "mac"
 
-        # si extracteur = 'mac' ou les autres méthodes n'ont rien donné (p. ex. image)
-        if texte is None:
-            texte = self.extract_text_swift()
-            if texte:
-                self.texte_mac = texte
-            else:
-                logger.warning(f"fichier sans texte avec la méthode {self.extracteur}, essayer un autre --extracteur")
-                return None
+        self.texte = self._extraire(methode)
+        if not self.texte and methode != "mac":
+            logger.info("aucun texte avec %s, essai avec SwiftOCR", methode)
+            methode = "mac"
+            self.texte = self._extraire(methode)
+        self.extracteur_utilise = methode
+        return self.texte
 
-        # normaliser les espaces, saut de lignes, apostrophes
-        texte_normalise = ' '.join(texte.split()).replace("’", "'")
-        texte_nfc = unicodedata.normalize('NFC', texte_normalise)  # !! problème découvert avec le ô de impôt
-        logger.debug(f"texte normalisé de {self.pages} page(s):\n{texte_nfc}")
-        logger.info(f"le texte ({self.pages} page(s)) extrait avec la méthode {self.extracteur}"
-                    f" (affiché avec --log debug)")
-        self.texte = texte_nfc
-        if self.extracteur == "simple":
-            self.texte_simple = texte_nfc
-        if self.extracteur == "tolerant":
-            self.texte_tolerant = texte_nfc
-        if self.extracteur == "mac":
-            self.texte_mac = texte_nfc
+    def _extraire(self, methode: str) -> Optional[str]:
+        """Mémorise aussi les essais sans texte pour éviter de les répéter."""
+        if methode not in self._cache:
+            logger.debug("extraction avec %s (maximum %s pages)", methode, self.pages)
+            brut = self.extract_text_swift() if methode == "mac" else self.extract_text_pdf(methode)
+            texte = " ".join((brut or "").split()).replace("’", "'")
+            self._cache[methode] = unicodedata.normalize("NFC", texte) or None
+        return self._cache[methode]
 
-        return texte_nfc
-
-    def extract_text_pdf(self) -> Optional[str]:
+    def extract_text_pdf(self, methode: str) -> Optional[str]:
         """Extrait le texte du PDF en mode simple ou tolerant avec pdfplumber.
         Le classement examine au maximum les trois premières pages.
         
@@ -219,10 +179,9 @@ class Document:
             with pdfplumber.open(self.path) as pdf:
                 texte_extrait = ''
                 for page in pdf.pages[:self.pages]:
-                    if self.extracteur == "simple":
+                    if methode == "simple":
                         texte_extrait += page.extract_text_simple()
-                    if self.extracteur == "tolerant":
-                    # pour les derniers pdf des extraits de compte de VZ qui comportent des espaces aléatoires:
+                    else:
                         texte_extrait += page.extract_text(
                             x_tolerance=4,  # tolérance horizontale pour grouper les caractères
                             y_tolerance=1,  # tolérance verticale
@@ -241,7 +200,6 @@ class Document:
 
     def extract_text_swift(self) -> Optional[str]:
         """Extrait le texte d'un fichier pdf avec le programme swift sur MacOS."""
-        self.extracteur = 'mac'
         logger.debug(f"extraction swiftocr: {self.path} - {self.pages} ...")
         stdout = ''
         stderr = ''

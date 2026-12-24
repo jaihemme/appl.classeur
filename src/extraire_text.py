@@ -15,8 +15,8 @@ def extraire_texte(fichier_pdf, pages, module):
     print(f"Fichier: {chemin.resolve()}")
     document = Document(fichier_pdf, extracteur=module, pages=pages)
     print(f"Document: {document.name}")
-    document.extract_text(None)
-    print(f"Texte extrait avec le module '{document.extracteur}' ({document.pages} pages):"
+    document.extract_text()
+    print(f"Texte extrait avec le module '{document.extracteur_utilise}' ({document.pages} pages):"
           f"\n{document.texte}")
 
 

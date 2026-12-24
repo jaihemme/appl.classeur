@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 from document import Document
 from classeur import Classeur, ClasseurConfig
+from classement import identifier_document
 
 
 class TestDocumentExtractTextSimple:
@@ -87,62 +88,26 @@ class TestDocumentExtractTextSimple:
             mock_pdf.pages = [mock_page]
             mock_open.return_value.__enter__.return_value = mock_pdf
             
-            text = doc.extract_text(mock_classeur)
+            with patch.object(doc, "extract_text_swift", return_value=None):
+                text = doc.extract_text(mock_classeur)
             assert text is None
         finally:
             os.unlink(temp_pdf)
     
-    @patch('pdfplumber.open')
-    def test_extract_text_exception(self, mock_open):
-        """Test extract_text en cas d'exception."""
-        with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as f:
-            temp_pdf = Path(f.name)
-        
-        try:
-            doc = Document(temp_pdf)
-            
-            # Configurer le mock pour lever une exception
-            mock_classeur = MagicMock()
-            mock_classeur.config = ClasseurConfig(
-                description='mock description',
-                identification=[],
-                patterns={},
-                transform={},
-                nom_fichier=[],
-                extracteur=None
-            )
-            mock_open.side_effect = Exception("Error opening PDF")
-            
-            text = doc.extract_text(mock_classeur)
-            assert text is None
-        finally:
-            os.unlink(temp_pdf)
-    
-    @patch('pdfplumber.open')
-    def test_extract_text_import_error(self, mock_open):
-        """Test extract_text quand pdfplumber n'est pas installé."""
-        with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as f:
-            temp_pdf = Path(f.name)
-        
-        try:
-            doc = Document(temp_pdf)
-            
-            # Simuler ImportError
-            mock_classeur = MagicMock()
-            mock_classeur.config = ClasseurConfig(
-                description='mock description',
-                identification=[],
-                patterns={},
-                transform={},
-                nom_fichier=[],
-                extracteur=None
-            )
-            mock_open.side_effect = ImportError("pdfplumber not installed")
-            
-            text = doc.extract_text(mock_classeur)
-            assert text is None
-        finally:
-            os.unlink(temp_pdf)
+    def test_extract_text_exception(self, document_pdf):
+        document_pdf.extracteur = "simple"
+        with patch("pdfplumber.open", side_effect=OSError("PDF illisible")) as ouvrir, \
+                patch.object(document_pdf, "extract_text_swift", return_value=None) as ocr:
+            assert document_pdf.extract_text() is None
+            ouvrir.assert_called_once_with(document_pdf.path)
+            ocr.assert_called_once_with()
+
+    def test_extract_text_import_error(self, document_pdf, monkeypatch):
+        document_pdf.extracteur = "simple"
+        monkeypatch.setitem(sys.modules, "pdfplumber", None)
+        with pytest.raises(ImportError, match="Le module pdfplumber"):
+            document_pdf.extract_text()
+
 
 @pytest.mark.parametrize("mode", ["simple", "tolerant"])
 def test_limite_classement_avec_ancienne_config(tmp_path, mode):
@@ -178,3 +143,52 @@ def test_limite_swiftocr_et_diagnostic(tmp_path, monkeypatch):
         resultat = CliRunner().invoke(extraire_texte, [str(fichier), "--pages", "5"])
         assert resultat.exit_code == 0, resultat.output
         assert lancer.call_args.args[0][-2:] == ["--pages", "5"]
+
+
+def classeur_test(path, methode, motif="facture"):
+    return Classeur(path, ClasseurConfig.from_dict({
+        "extracteur": methode, "identification": [motif],
+    }))
+
+
+@pytest.fixture
+def document_pdf(tmp_path):
+    fichier = tmp_path / "exemple.pdf"
+    fichier.touch()
+    return Document(fichier)
+
+
+def test_cache_par_methode(document_pdf, tmp_path):
+    simple = classeur_test(tmp_path, "simple")
+    tolerant = classeur_test(tmp_path, "tolerant")
+    with patch.object(document_pdf, "extract_text_pdf", side_effect=["  l’impôt  ", "facture"]) as pdf:
+        assert identifier_document(document_pdf, [simple, tolerant]) is tolerant
+        assert document_pdf.texte == "facture"
+        assert document_pdf.extract_text(simple) == "l'impôt"
+        assert document_pdf.texte == "l'impôt"
+        assert [appel.args for appel in pdf.call_args_list] == [("simple",), ("tolerant",)]
+
+
+def test_priorite_cli_et_cache_ocr(document_pdf, tmp_path):
+    document_pdf.extracteur = "simple"
+    with patch.object(document_pdf, "extract_text_pdf", return_value="   ") as pdf, \
+            patch.object(document_pdf, "extract_text_swift", return_value="scan") as ocr:
+        for methode in ("mac", "tolerant"):
+            assert document_pdf.extract_text(classeur_test(tmp_path, methode)) == "scan"
+            assert document_pdf.extracteur == "simple"
+            assert document_pdf.extracteur_utilise == "mac"
+        pdf.assert_called_once_with("simple")
+        ocr.assert_called_once_with()
+
+
+def test_poursuite_apres_echec_ocr(document_pdf, tmp_path):
+    mac = classeur_test(tmp_path, "mac")
+    simple = classeur_test(tmp_path, "simple")
+    tolerant = classeur_test(tmp_path, "tolerant")
+    with patch.object(document_pdf, "extract_text_pdf", side_effect=[None, "facture"]) as pdf, \
+            patch.object(document_pdf, "extract_text_swift", return_value=None) as ocr:
+        assert identifier_document(document_pdf, [simple, mac, tolerant]) is tolerant
+        assert document_pdf.extract_text(simple) is None
+        assert document_pdf.texte is None
+        assert pdf.call_count == 2
+        ocr.assert_called_once_with()
