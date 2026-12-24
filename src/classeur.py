@@ -27,7 +27,6 @@ class ClasseurConfig:
                 comme titre, timestamp, etc
         transform: liste de texte avant/après pour remplacement
         nom_fichier: nom du fichier constitué d'une liste d'éléments
-        pages: le nombre minimal de pages nécessaires pour l'identification et les patterns
         extracteur: module et méthode d'extraction de texte
     """
     description: str
@@ -35,7 +34,6 @@ class ClasseurConfig:
     patterns: Dict[str, str]
     transform: Optional[Dict[str, str]]
     nom_fichier: List[List[str]]
-    pages: Optional[int]
     extracteur: Optional[str]
 
     # Ajout de la méthode pour rendre l'objet indexable
@@ -49,7 +47,6 @@ class ClasseurConfig:
         """Crée une ClasseurConfig à partir d'un dictionnaire."""
         return cls(
             description=data.get("description", "pas de description"),
-            pages=data.get("pages", None),
             extracteur=data.get("extracteur", None),
             identification=data.get("identification", []),
             patterns=data.get("patterns", {}),

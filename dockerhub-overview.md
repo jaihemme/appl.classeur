@@ -2,7 +2,7 @@
 
 Image Docker de **Classeur**, outil CLI qui identifie, valide, renomme et range automatiquement des documents PDF dans une arborescence de « classeurs » décrite par des fichiers de configuration `-classeur.json`.
 
-- ✅ Extraction de texte (pdfplumber ou OCR via SwiftOCR)
+- ✅ Extraction du texte des trois premières pages au maximum (pdfplumber ou SwiftOCR)
 - ✅ Identification automatique par motifs configurés
 - ✅ Validation du nom, de la date et des permissions des fichiers
 - ✅ Déplacement et renommage selon les règles définies
@@ -95,7 +95,6 @@ Chaque classeur est un dossier contenant un fichier `-classeur.json` :
 {
   "description": "Factures d'assurance voiture",
   "module": "mac",
-  "pages": 1,
   "identification": ["Facture des primes", "TOYOTA"],
   "patterns": {
     "titre": "(Facture des primes)",

@@ -70,7 +70,6 @@ Un **classeur** est un dossier contenant un fichier de configuration JSON nommé
 {
   "description": "Factures d'assurance voiture",
   "extracteur": "mac",
-  "pages": 1,
   "identification": [
     "Facture des primes",
     "TOYOTA",
@@ -99,7 +98,6 @@ Un **classeur** est un dossier contenant un fichier de configuration JSON nommé
 |------------------|------|------------------------------------------------------------------------|
 | `description`    | str  | Description du classeur                                                |
 | `extracteur`     | str  | Extracteur par défaut (`mac`, `simple`, `tolerant`)                    |
-| `pages`          | int  | Nombre minimal de pages à extraire (défaut: 2)                         |
 | `identification` | list | Liste de motifs pour identifier le document                            |
 | `patterns`       | dict | Expressions régulières pour extraire des valeurs                       |
 | `transform`      | dict | Remplacements de texte dans le nom final                               |
@@ -115,6 +113,8 @@ Le nom est construit à partir de la liste `nom_fichier` :
 ---
 
 ## 📖 Utilisation
+
+Le classement analyse au maximum les trois premières pages de chaque PDF, quel que soit l’extracteur. Les anciens fichiers `-classeur.json` restent compatibles, mais la clé `pages` est ignorée. Retirez `-p` ou `--pages` et sa valeur des commandes de classement.
 
 ### 1. Vérifier un document (test)
 
@@ -135,8 +135,8 @@ python3 src/classement.py mon_document.pdf --base /chemin/vers/les/classeurs
 # Forcer un extracteur
 python3 src/classement.py mon_document.pdf --extracteur simple
 
-# Limiter le nombre de pages extraites
-python3 src/classement.py mon_document.pdf --pages 1
+# Diagnostic uniquement, avec une limite personnalisée
+python3 src/extraire_text.py mon_document.pdf --pages 1
 ```
 
 ### 3. Traiter un dossier complet
@@ -171,7 +171,6 @@ python3 src/classement.py /dossier/ --ranger --log info --base /classeurs/ --ext
 | `--log, -l`        | choice | Niveau de journalisation: `info`, `warn`, `error`, `debug`, `none` |
 | `--base, -b`       | path   | Dossier racine des classeurs (défaut: dossier de la source)        |
 | `--extracteur, -e` | choice | Extracteur: `mac`, `simple`, `tolerant`                            |
-| `--pages, -p`      | int    | Nombre de pages à extraire                                         |
 | `--ranger, -r`     | flag   | Déplacer et renommer les documents                                 |
 | `--texte, -t`      | flag   | Afficher le texte extrait                                          |
 
@@ -376,7 +375,6 @@ cat > ~/Documents/Classeurs/Factures/-classeur.json << 'EOF'
 {
   "description": "Factures personnelles",
   "extracteur": "mac",
-  "pages": 1,
   "identification": ["Facture", "N°"],
   "patterns": {
     "num_facture": "N°\\s*(\\d+)",

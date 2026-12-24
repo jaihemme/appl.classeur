@@ -25,13 +25,11 @@ class TestClasseurConfig:
             patterns={"timestamp": r"\d{2}\.\d{2}\.\d{4}"},
             transform=None,
             nom_fichier=[["values", "timestamp"]],
-            pages=2,
             extracteur="simple"
         )
         assert config.description == "Test description"
         assert config.identification == ["pattern1", "pattern2"]
         assert config.patterns == {"timestamp": r"\d{2}\.\d{2}\.\d{4}"}
-        assert config.pages == 2
         assert config.extracteur == "simple"
     
     def test_classeur_config_from_dict_complete(self):
@@ -42,14 +40,12 @@ class TestClasseurConfig:
             "patterns": {"date": r"\d{2}\.\d{2}\.\d{4}"},
             "transform": {"old": "new"},
             "nom_fichier": [["values", "date"]],
-            "pages": 3,
             "extracteur": "simple"
         }
         config = ClasseurConfig.from_dict(data)
         assert config.description == "Factures"
         assert config.identification == ["facture", "paiement"]
         assert config.patterns == {"date": r"\d{2}\.\d{2}\.\d{4}"}
-        assert config.pages == 3
         assert config.extracteur == "simple"
     
     def test_classeur_config_from_dict_partial(self):
@@ -59,7 +55,6 @@ class TestClasseurConfig:
         assert config.description == "Test"
         assert config.identification == ["pattern"]
         assert config.patterns == {}
-        assert config.pages is None
         assert config.extracteur is None
 
 

@@ -21,7 +21,6 @@ class CliOptions:
     log: str = "warn"
     base: Optional[str] = None
     extracteur: Optional[str] = None
-    pages: Optional[int] = None
     ranger: bool = False
     texte: bool = False
 
@@ -130,13 +129,12 @@ def identifier_document(document: Document, classeurs: list) -> Optional[Classeu
 @click.option("-b", "--base", type=click.Path(), help="dossier de base des classeurs") # type: ignore
 @click.option("-e", "--extracteur", type=click.Choice(["mac", "simple", "tolerant"], # type: ignore
         case_sensitive=False), show_default=True, help="choix du module d'extraction") # type: ignore
-@click.option("-p", "--pages", type=int, help="nombre de pages à extraire")
 @click.option("-r", "--ranger", is_flag=True, help="range le(s) document(s) dans le classeur identifié")
 @click.option("-t", "--texte", is_flag=True, help="affiche le texte extrait")
-def classement(source: str, log: str, base: str, extracteur: str, pages:int,  ranger: bool, texte: bool):
-    """Classement des fichiers à partir de SOURCE"""
+def classement(source: str, log: str, base: str, extracteur: str, ranger: bool, texte: bool):
+    """Classe les PDF de SOURCE en analysant au maximum les trois premières pages."""
     initialise_logging(log)
-    cli_options: CliOptions = CliOptions(source, log, base, extracteur, pages, ranger, texte)
+    cli_options: CliOptions = CliOptions(source, log, base, extracteur, ranger, texte)
     logger.debug(f"options CLI: {cli_options}")
     
     # Traiter l'argument 'base' pour trouver les classeurs
@@ -177,7 +175,6 @@ def classement(source: str, log: str, base: str, extracteur: str, pages:int,  ra
         try:
             document = Document.from_path(str(pdf_file))
             document.extracteur = cli_options.extracteur
-            document.pages = cli_options.pages
             classeur_trouve = identifier_document(document, classeurs)
             
             if classeur_trouve:

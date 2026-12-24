@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests pour l'extraction de texte des documents."""
 
+import pytest
 import os
 import tempfile
 from pathlib import Path
@@ -11,7 +12,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 from document import Document
-from classeur import ClasseurConfig
+from classeur import Classeur, ClasseurConfig
 
 
 class TestDocumentExtractTextSimple:
@@ -49,7 +50,6 @@ class TestDocumentExtractTextSimple:
                 patterns={},
                 transform={},
                 nom_fichier=[],
-                pages=1,
                 extracteur='simple'
             )
             mock_page1.extract_text_simple.return_value = "Page 1 text"
@@ -81,7 +81,6 @@ class TestDocumentExtractTextSimple:
                 patterns={},
                 transform={},
                 nom_fichier=[],
-                pages=1,
                 extracteur='simple'
             )
             mock_page.extract_text_simple.return_value = ""
@@ -110,7 +109,6 @@ class TestDocumentExtractTextSimple:
                 patterns={},
                 transform={},
                 nom_fichier=[],
-                pages=1,
                 extracteur=None
             )
             mock_open.side_effect = Exception("Error opening PDF")
@@ -137,7 +135,6 @@ class TestDocumentExtractTextSimple:
                 patterns={},
                 transform={},
                 nom_fichier=[],
-                pages=1,
                 extracteur=None
             )
             mock_open.side_effect = ImportError("pdfplumber not installed")
@@ -146,3 +143,38 @@ class TestDocumentExtractTextSimple:
             assert text is None
         finally:
             os.unlink(temp_pdf)
+
+@pytest.mark.parametrize("mode", ["simple", "tolerant"])
+def test_limite_classement_avec_ancienne_config(tmp_path, mode):
+    fichier = tmp_path / "document.pdf"
+    fichier.touch()
+    config = ClasseurConfig.from_dict({"pages": 1, "extracteur": mode})
+    pages = [MagicMock() for _ in range(4)]
+    for numero, page in enumerate(pages, 1):
+        page.extract_text_simple.return_value = f"{numero} "
+        page.extract_text.return_value = f"{numero} "
+
+    with patch("pdfplumber.open") as ouvrir:
+        ouvrir.return_value.__enter__.return_value.pages = pages
+        texte = Document(fichier).extract_text(Classeur(tmp_path, config))
+
+    assert texte == "1 2 3"
+    pages[3].extract_text_simple.assert_not_called()
+    pages[3].extract_text.assert_not_called()
+
+
+def test_limite_swiftocr_et_diagnostic(tmp_path, monkeypatch):
+    from click.testing import CliRunner
+    from extraire_text import extraire_texte
+
+    fichier = tmp_path / "document.pdf"
+    fichier.touch()
+    monkeypatch.setattr("document.SWIFTOCR", str(tmp_path))
+    with patch("document.subprocess.run") as lancer:
+        lancer.return_value = MagicMock(returncode=0, stdout="texte", stderr="")
+        Document(fichier).extract_text(Classeur(tmp_path, ClasseurConfig.from_dict({})))
+        assert lancer.call_args.args[0][-2:] == ["--pages", "3"]
+
+        resultat = CliRunner().invoke(extraire_texte, [str(fichier), "--pages", "5"])
+        assert resultat.exit_code == 0, resultat.output
+        assert lancer.call_args.args[0][-2:] == ["--pages", "5"]

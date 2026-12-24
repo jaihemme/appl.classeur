@@ -5,10 +5,16 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="75e45d19-539a-4dc0-aab5-8715b88b7a3f" name="Changes" comment="test subprocess">
+      <change afterPath="$PROJECT_DIR$/AGENTS.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dockerhub-overview.md" beforeDir="false" afterPath="$PROJECT_DIR$/dockerhub-overview.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/classement.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/classement.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/classeur.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/classeur.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/document.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/document.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_classeur_identification.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_classeur_identification.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_document_extraction.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_document_extraction.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -50,61 +56,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="0.0" />
-      <entry key="S2" value="1.013217072579002E-119" />
-      <entry key="S5" value="2.5251142294800743E-48" />
-      <entry key="S10" value="1.5894758548228185E-24" />
-      <entry key="S30" value="1.2415323312879891E-8" />
-      <entry key="S60" value="1.353618055934004E-4" />
-      <entry key="M2" value="0.015916768764943013" />
-      <entry key="M5" value="0.4770428057579689" />
-      <entry key="M10" value="2.6737386369833933" />
-      <entry key="M15" value="5.2170645803919715" />
-      <entry key="M30" value="10.55971535089193" />
-      <entry key="H1" value="15.193846971124605" />
-      <entry key="H2" value="18.269458491331616" />
-      <entry key="H4" value="20.044584542767574" />
-      <entry key="D1" value="29.24291345603052" />
-      <entry key="W1" value="195.19617315305507" />
+      <entry key="MS100" value="1.0002186692778077" />
+      <entry key="MS500" value="1.22951948620778" />
+      <entry key="S2" value="2.332919667180117" />
+      <entry key="S5" value="3.848679494334369" />
+      <entry key="S10" value="6.030585258492372" />
+      <entry key="S30" value="10.747103682917777" />
+      <entry key="S60" value="14.4896582644998" />
+      <entry key="M2" value="21.088600805444013" />
+      <entry key="M5" value="34.209746727420544" />
+      <entry key="M10" value="43.23956430086676" />
+      <entry key="M15" value="47.18782682624931" />
+      <entry key="M30" value="51.74031443936827" />
+      <entry key="H1" value="54.274642924479885" />
+      <entry key="H2" value="55.6242987351098" />
+      <entry key="H4" value="57.01097685510209" />
+      <entry key="D1" value="82.42412784270874" />
+      <entry key="W1" value="253.20658487889295" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0" />
-      <entry key="S10" value="1.0" />
-      <entry key="S30" value="1.0" />
-      <entry key="S60" value="1.000000000359518" />
-      <entry key="M2" value="1.00001896096172" />
-      <entry key="M5" value="1.012916479070646" />
-      <entry key="M10" value="1.113650688826095" />
-      <entry key="M15" value="1.2346288335462885" />
-      <entry key="M30" value="1.4843850054928294" />
-      <entry key="H1" value="1.6959777334748787" />
-      <entry key="H2" value="1.8342527995008029" />
-      <entry key="H4" value="1.913375050805401" />
-      <entry key="D1" value="4.492898143661163" />
-      <entry key="W1" value="54.65407873834946" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="2.9297421864713695E-212" />
+      <entry key="M5" value="4.606727804361962E-85" />
+      <entry key="M10" value="1.2066144956935374E-42" />
+      <entry key="M15" value="1.7118719260610092E-28" />
+      <entry key="M30" value="2.5257484044157776E-14" />
+      <entry key="H1" value="3.142742465512998E-7" />
+      <entry key="H2" value="0.0011176582709068327" />
+      <entry key="H4" value="0.06680705154271592" />
+      <entry key="D1" value="3.2937512003799587" />
+      <entry key="W1" value="51.41622930528982" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.2513598008430794E-7" />
-      <entry key="MS500" value="0.041636713284125666" />
-      <entry key="S2" value="0.4517197820969604" />
-      <entry key="S5" value="0.7276920729336833" />
-      <entry key="S10" value="0.8530486931785801" />
-      <entry key="S30" value="0.9483994196709434" />
-      <entry key="S60" value="0.9739921040375947" />
-      <entry key="M2" value="1.0027142025766556" />
-      <entry key="M5" value="1.4839666348447678" />
-      <entry key="M10" value="3.7831112167761014" />
-      <entry key="M15" value="6.448004042734248" />
-      <entry key="M30" value="12.041469967587958" />
-      <entry key="H1" value="16.88819525013217" />
-      <entry key="H2" value="20.102796555232796" />
-      <entry key="H4" value="21.95747397259167" />
-      <entry key="D1" value="33.73560862930278" />
-      <entry key="W1" value="249.84985653838547" />
+      <entry key="MS100" value="0.9594738798751912" />
+      <entry key="MS500" value="1.219273439754446" />
+      <entry key="S2" value="2.3277489100045443" />
+      <entry key="S5" value="3.845019796855416" />
+      <entry key="S10" value="6.027596376949196" />
+      <entry key="S30" value="10.745269965188339" />
+      <entry key="S60" value="14.4884067575575" />
+      <entry key="M2" value="21.08766913569312" />
+      <entry key="M5" value="34.20912084136748" />
+      <entry key="M10" value="43.239162563214826" />
+      <entry key="M15" value="47.18753295685943" />
+      <entry key="M30" value="51.740152443532345" />
+      <entry key="H1" value="54.27455803873912" />
+      <entry key="H2" value="55.62537153651911" />
+      <entry key="H4" value="57.07772778043775" />
+      <entry key="D1" value="85.71764542374518" />
+      <entry key="W1" value="304.62242242936827" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -115,61 +121,61 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "Python tests.Python tests for tests.test_classement.TestTrouverBaseRecherche.executor": "Run",
-    "Python tests.Python tests for tests.test_classement.TestTrouverBaseRecherche.test_base_provided.executor": "Run",
-    "Python tests.Python tests for tests.test_classement_identification.TestIdentifierDocument.test_identifier_document_multiple_classeurs_first_match.executor": "Run",
-    "Python tests.Python tests for tests.test_classement_identification.TestIdentifierDocument.test_identifier_document_no_matching_classeur.executor": "Run",
-    "Python tests.Python tests for tests.test_classement_identification.TestIdentifierDocument.test_identifier_document_no_text.executor": "Run",
-    "Python tests.Python tests for tests.test_classement_identification.TestIdentifierDocument.test_identifier_document_success.executor": "Run",
-    "Python tests.Python tests for tests.test_classeur.TestClasseur.test_classeur_can_identify_document_false.executor": "Run",
-    "Python tests.Python tests for tests.test_classeur.TestClasseur.test_classeur_can_identify_document_no_patterns.executor": "Debug",
-    "Python tests.Python tests for tests.test_classeur.TestClasseur.test_classeur_can_identify_document_true.executor": "Run",
-    "Python tests.Python tests for tests.test_classeur.TestClasseur.test_classeur_get_description_missing.executor": "Run",
-    "Python tests.Python tests for tests.test_classeur.TestClasseur.test_classeur_repr.executor": "Run",
-    "Python tests.Python tests for tests.test_classeur.TestClasseur.test_classeur_str.executor": "Debug",
-    "Python tests.Python tests for tests.test_classeur.TestClasseurConfig.test_classeur_config_from_dict_partial.executor": "Run",
-    "Python tests.Python tests for tests.test_classeur_identification.TestClasseurIdentification.test_can_identify_document_missing_one_pattern.executor": "Debug",
-    "Python tests.Python tests for tests.test_document.TestDocument.executor": "Run",
-    "Python tests.Python tests for tests.test_document_extraction.TestDocumentExtractTextSimple.executor": "Run",
-    "Python tests.Python tests for tests.test_document_extraction.TestDocumentExtractTextSimple.test_extract_text_empty_text.executor": "Run",
-    "Python tests.Python tests for tests.test_document_extraction.TestDocumentExtractTextSimple.test_extract_text_method_exists.executor": "Debug",
-    "Python tests.Python tests for tests.test_document_extraction.TestDocumentExtractTextSimple.test_extract_text_simple_method_exists.executor": "Debug",
-    "Python tests.Python tests for tests.test_document_extraction.TestDocumentExtractTextSimple.test_extract_text_swift.executor": "Debug",
-    "Python tests.Python tests for tests.test_document_extraction.TestDocumentExtractTextSimple.test_extract_text_with_mock.executor": "Run",
-    "Python tests.Python tests in test_classement.py.executor": "Run",
-    "Python tests.Python tests in test_classement_identification.py.executor": "Run",
-    "Python tests.Python tests in test_classeur_identification.py.executor": "Run",
-    "Python tests.Python tests in test_document_extraction.py.executor": "Run",
-    "Python tests.Python tests in tests.executor": "Run",
-    "Python tests.pytest for test_classement.TestTrouverFichiersPdf.test_directory_with_nested_pdfs.executor": "Debug",
-    "Python.classe.executor": "Run",
-    "Python.classement.executor": "Run",
-    "Python.classeur.executor": "Debug",
-    "Python.document.executor": "Debug",
-    "Python.extraire-texte.executor": "Run",
-    "Python.extraire_text.executor": "Debug",
-    "Python.test.executor": "Run",
-    "Python.test_classement.executor": "Run",
-    "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "git-widget-placeholder": "main",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.jshint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.jshint": "",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
-    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python tests.Python tests for tests.test_classement.TestTrouverBaseRecherche.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for tests.test_classement.TestTrouverBaseRecherche.test_base_provided.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for tests.test_classement_identification.TestIdentifierDocument.test_identifier_document_multiple_classeurs_first_match.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for tests.test_classement_identification.TestIdentifierDocument.test_identifier_document_no_matching_classeur.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for tests.test_classement_identification.TestIdentifierDocument.test_identifier_document_no_text.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for tests.test_classement_identification.TestIdentifierDocument.test_identifier_document_success.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for tests.test_classeur.TestClasseur.test_classeur_can_identify_document_false.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for tests.test_classeur.TestClasseur.test_classeur_can_identify_document_no_patterns.executor&quot;: &quot;Debug&quot;,
+    &quot;Python tests.Python tests for tests.test_classeur.TestClasseur.test_classeur_can_identify_document_true.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for tests.test_classeur.TestClasseur.test_classeur_get_description_missing.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for tests.test_classeur.TestClasseur.test_classeur_repr.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for tests.test_classeur.TestClasseur.test_classeur_str.executor&quot;: &quot;Debug&quot;,
+    &quot;Python tests.Python tests for tests.test_classeur.TestClasseurConfig.test_classeur_config_from_dict_partial.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for tests.test_classeur_identification.TestClasseurIdentification.test_can_identify_document_missing_one_pattern.executor&quot;: &quot;Debug&quot;,
+    &quot;Python tests.Python tests for tests.test_document.TestDocument.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for tests.test_document_extraction.TestDocumentExtractTextSimple.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for tests.test_document_extraction.TestDocumentExtractTextSimple.test_extract_text_empty_text.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for tests.test_document_extraction.TestDocumentExtractTextSimple.test_extract_text_method_exists.executor&quot;: &quot;Debug&quot;,
+    &quot;Python tests.Python tests for tests.test_document_extraction.TestDocumentExtractTextSimple.test_extract_text_simple_method_exists.executor&quot;: &quot;Debug&quot;,
+    &quot;Python tests.Python tests for tests.test_document_extraction.TestDocumentExtractTextSimple.test_extract_text_swift.executor&quot;: &quot;Debug&quot;,
+    &quot;Python tests.Python tests for tests.test_document_extraction.TestDocumentExtractTextSimple.test_extract_text_with_mock.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in test_classement.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in test_classement_identification.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in test_classeur_identification.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in test_document_extraction.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in tests.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.pytest for test_classement.TestTrouverFichiersPdf.test_directory_with_nested_pdfs.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.classe.executor&quot;: &quot;Run&quot;,
+    &quot;Python.classement.executor&quot;: &quot;Run&quot;,
+    &quot;Python.classeur.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.document.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.extraire-texte.executor&quot;: &quot;Run&quot;,
+    &quot;Python.extraire_text.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.test.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_classement.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable&quot;
   }
-}]]></component>
-  <component name="RunManager" selected="Python.classe">
+}</component>
+  <component name="RunManager" selected="Python tests.Python tests in tests">
     <configuration name="classe" type="PythonConfigurationType" factoryName="Python">
       <module name="appl.classeur" />
       <option name="ENV_FILES" value="" />
@@ -186,8 +192,8 @@
       <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/src/classement.py" />
       <option name="PARAMETERS" value="&quot;test/in/Rapport du 4e trimestre 2025 (placements).pdf&quot; -b test -ldebug" />
       <option name="SHOW_COMMAND_LINE" value="false" />
@@ -212,8 +218,8 @@
       <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/src/extraire_text.py" />
       <option name="PARAMETERS" value="&quot;test/in/Rapport du 4e trimestre 2025 (placements).pdf&quot;" />
       <option name="SHOW_COMMAND_LINE" value="false" />
@@ -233,8 +239,8 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="DEBUG_JUST_MY_CODE" value="false" />
       <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
       <option name="_new_additionalArguments" value="&quot;&quot;" />
       <option name="_new_target" value="&quot;tests.test_document.TestDocument&quot;" />
       <option name="_new_targetType" value="&quot;PYTHON&quot;" />
@@ -250,8 +256,8 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
       <option name="_new_additionalArguments" value="&quot;&quot;" />
       <option name="_new_target" value="&quot;tests.test_document_extraction.TestDocumentExtractTextSimple&quot;" />
       <option name="_new_targetType" value="&quot;PYTHON&quot;" />
@@ -267,8 +273,8 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
       <option name="_new_additionalArguments" value="&quot;&quot;" />
       <option name="_new_target" value="&quot;tests.test_document_extraction.TestDocumentExtractTextSimple.test_extract_text_empty_text&quot;" />
       <option name="_new_targetType" value="&quot;PYTHON&quot;" />
@@ -284,8 +290,8 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="DEBUG_JUST_MY_CODE" value="false" />
       <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
       <option name="_new_additionalArguments" value="&quot;&quot;" />
       <option name="_new_target" value="&quot;tests.test_document_extraction.TestDocumentExtractTextSimple.test_extract_text_method_exists&quot;" />
       <option name="_new_targetType" value="&quot;PYTHON&quot;" />
@@ -301,8 +307,8 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="DEBUG_JUST_MY_CODE" value="false" />
       <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
       <option name="_new_additionalArguments" value="&quot;&quot;" />
       <option name="_new_target" value="&quot;tests.test_document_extraction.TestDocumentExtractTextSimple.test_extract_text_swift&quot;" />
       <option name="_new_targetType" value="&quot;PYTHON&quot;" />
@@ -319,8 +325,8 @@
       <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
       <option name="_new_additionalArguments" value="&quot;&quot;" />
       <option name="_new_target" value="&quot;$PROJECT_DIR$/tests&quot;" />
       <option name="_new_targetType" value="&quot;PATH&quot;" />
@@ -349,7 +355,7 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-python-sdk-73a66231627c-5bd6d13a2a75-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-262.10968.92" />
+        <option value="bundled-python-sdk-a73a50669f77-05d4fc6e3bdb-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-263.9005.85" />
       </set>
     </attachedChunks>
   </component>
@@ -375,6 +381,17 @@
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="test subprocess" />
     <option name="LAST_COMMIT_MESSAGE" value="test subprocess" />
@@ -384,12 +401,12 @@
       <breakpoints>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/tests/test_classeur_identification.py</url>
-          <line>109</line>
+          <line>104</line>
           <option name="timeStamp" value="3" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/tests/test_document_extraction.py</url>
-          <line>25</line>
+          <line>26</line>
           <option name="timeStamp" value="4" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -409,7 +426,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/src/document.py</url>
-          <line>69</line>
+          <line>70</line>
           <option name="timeStamp" value="20" />
         </line-breakpoint>
       </breakpoints>

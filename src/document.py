@@ -18,6 +18,7 @@ import shutil
 
 logger = logging.getLogger(__name__)
 
+MAX_PAGES = 3
 MODE: int = 0o100400  # 'r--------'
 SWIFTOCR = os.environ.get("SWIFTOCR", "~/.local/bin/swiftocr")
 SOURCE = os.environ.get("SOURCE", "/source")
@@ -39,7 +40,7 @@ class Document:
         path: Chemin absolu vers le fichier PDF
         name: Nom du fichier (sans extension)
         extension: Extension du fichier
-        pages: nombre minimal de pages à extraire
+        pages: limite de pages, personnalisable pour le diagnostic
         mode: permissions du fichier
         classeur_ok: document placé dans le bon dossier (classeur)
         nom_fichier: Nom du fichier selon la consigne de la configuration
@@ -49,7 +50,7 @@ class Document:
     name: Optional[str] = None
     extension: Optional[str] = None
     extracteur: Optional[str] = None
-    pages: Optional[int] = None
+    pages: int = MAX_PAGES
     texte: Optional[str] = None
     pattern_values: Optional[dict[str, str]] = None
     patterns_ok: bool = False
@@ -154,8 +155,6 @@ class Document:
             return None
         logger.debug("extraction de texte: vérifier les sauvegardes")
         # mettre les valeurs par défaut si elles n'ont pas été spécifiées en argument
-        if self.pages is None:
-            self.pages = classeur.config.pages or 2  # valeur du classeur ou par défaut
         if self.extracteur is None:
             self.extracteur = classeur.config.extracteur or "mac"  # valeur du classeur ou par défaut
         # vérifier les sauvegardes
@@ -210,7 +209,7 @@ class Document:
 
     def extract_text_pdf(self) -> Optional[str]:
         """Extrait le texte du PDF en mode simple ou tolerant avec pdfplumber.
-        Le nombre de pages extraites est limité par pages, argument cli ou configuration classeur
+        Le classement examine au maximum les trois premières pages.
         
         Returns:
             Texte extrait du PDF, ou None en cas d'erreur
@@ -219,7 +218,7 @@ class Document:
             import pdfplumber
             with pdfplumber.open(self.path) as pdf:
                 texte_extrait = ''
-                for page in pdf.pages:
+                for page in pdf.pages[:self.pages]:
                     if self.extracteur == "simple":
                         texte_extrait += page.extract_text_simple()
                     if self.extracteur == "tolerant":
@@ -229,9 +228,6 @@ class Document:
                             y_tolerance=1,  # tolérance verticale
                             layout=True
                         )
-                    if page.page_number == self.pages:
-                        logger.debug(f"seules {self.pages} / {len(pdf.pages)} page(s) ont été extraites")
-                        break
                 if texte_extrait == '':
                     return None
 
