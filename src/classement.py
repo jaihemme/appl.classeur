@@ -183,6 +183,9 @@ def classement(source: str, log: str, base: str, extracteur: str, ranger: bool, 
                 continue
 
             classement_ok = document.classement(classeur_trouve)
+            if not document.nom_fichier or not (document.pattern_values or {}).get("timestamp"):
+                print("  ❌ Rangement impossible, vérifie les champs obligatoires et le modèle du nom.")
+                continue
             if classement_ok:
                 print("  ✅ Document classé correctement (nom de fichier, dossier, timestamp et permissions corrects)")
             else:

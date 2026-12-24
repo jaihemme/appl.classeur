@@ -103,12 +103,28 @@ Un **classeur** est un dossier contenant un fichier de configuration JSON nommé
 | `transform`      | dict | Remplacements de texte dans le nom final                               |
 | `nom_fichier`    | list | Règles de construction du nom de fichier                               |
 
+### Identification et valeurs extraites
+
+Le premier classeur dont tous les motifs d’identification correspondent au texte
+est retenu. La recherche ignore la casse. Un motif d’identification invalide
+écarte le classeur concerné et déclenche un message dans le journal.
+
+Chaque expression de `patterns` doit contenir un groupe de capture. Sa première
+capture fournit la valeur. Une capture vide ou composée uniquement d’espaces
+compte comme absente. Le rangement exige un `timestamp` et un nom non vide.
+
 ### Construction du nom de fichier
 
 Le nom est construit à partir de la liste `nom_fichier` :
 - `[["identification", 0]]` → premier élément de la liste `identification`
 - `[["values", "titre"]]` → valeur extraite avec le pattern `titre`
 - `[["values", "champ?"]]` → champ optionnel (le `?` rend le champ optionnel)
+
+Déclarez la clé sans `?` dans `patterns`. Si la valeur manque, le nom omet
+l’élément facultatif. Une référence sans `?` rend le champ obligatoire, même
+s’il apparaît aussi avec `?`. Les motifs absents du modèle de nom restent
+obligatoires. Une valeur obligatoire manquante bloque le rangement sans
+changer le classeur identifié.
 
 ---
 

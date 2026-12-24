@@ -52,7 +52,7 @@ class Document:
     extracteur: Optional[str] = None
     pages: int = MAX_PAGES
     texte: Optional[str] = None
-    pattern_values: Optional[dict[str, str]] = None
+    pattern_values: Optional[dict[str, Optional[str]]] = None
     patterns_ok: bool = False
     nom_fichier: Optional[str] = None
     nom_fichier_ok: bool = False
@@ -252,92 +252,60 @@ class Document:
             logger.error(f"erreur swiftocr: {stderr}")
             return None
 
-    def extract_pattern_values(self, classeur) -> bool:
-        """Extrait les informations selon les définitions de la configuration
-        (pattern) pour les ranger dans config.values
-        """
-        # les patterns définissent des informations à extraire du texte
-        logger.debug("informations à extraire (patterns)")
-        patterns = classeur.get_patterns()
-        values = {}  # liste des valeurs trouvées
-        compteur = compteur_ok = 0
-        nombre_id = len(patterns)
-        for pattern in patterns:
-            compteur += 1
-            match = re.search(patterns[pattern], self.texte)
-            if match:
-                compteur_ok += 1
-                values[pattern] = match.group(1)
-                logger.debug(f"{compteur}/{nombre_id} ✓ {pattern}: {patterns[pattern]} -> {match.group(1)}")
-            else:
-                values[pattern] = None
-                logger.debug(f"{compteur}/{nombre_id} 𐄂 {pattern}: {patterns[pattern]} -> None")
+    def extract_pattern_values(self, classeur: Classeur) -> bool:
+        """Un champ est facultatif uniquement si toutes ses références portent un ?."""
+        facultatifs = set()
+        obligatoires = set()
+        for source, cle in classeur.get_nom_fichier():
+            if source == "values":
+                if cle.endswith("?"):
+                    facultatifs.add(cle[:-1])
+                else:
+                    obligatoires.add(cle)
 
-        if compteur_ok == nombre_id:
-            logger.info(f"patterns: {['✓ '+v+': '+values[v] if values[v] else '𐄂 '+v for v in values]}")
-            self.patterns_ok = True
-        else:
-            logger.error(f"il manque des informations: "
-                         f"{['✓ '+v if values[v] else '𐄂 '+v for v in values]}")
-            self.patterns_ok = False
+        self.pattern_values = {}
+        self.patterns_ok = False
+        for cle, motif in classeur.get_patterns().items():
+            expression = re.compile(motif)
+            if not expression.groups:
+                raise ValueError(f"Le motif '{cle}' doit contenir un groupe de capture")
+            match = expression.search(self.texte or "")
+            valeur = match.group(1) if match else None
+            self.pattern_values[cle] = valeur if valeur and valeur.strip() else None
 
-        self.pattern_values = values  # "values": {"pattern": "value", ...}
+        facultatifs.discard("timestamp")
+        obligatoires.update(self.pattern_values.keys() - facultatifs)
+        manquants = sorted(cle for cle in obligatoires if not self.pattern_values.get(cle))
+        if manquants:
+            logger.error("Champs obligatoires absents : %s", ", ".join(manquants))
+        self.patterns_ok = not manquants
         return self.patterns_ok
 
-    def check_nom_fichier(self, classeur) -> Optional[str]:
-        # création du nom de fichier selon définition, liste d'éléments d'identification ou valeurs de patterns
-        # (suffixe ? indique optionnel)
-        # ex:   "nom_fichier": [["identification", 0], ["values","titre"], ["values","timestamp"], ["values","police?"]]
-        pattern_fichier = classeur.get_nom_fichier()
-        logger.debug(f"modèle du nom de fichier: {pattern_fichier}")
+    def check_nom_fichier(self, classeur: Classeur) -> Optional[str]:
+        """Assemble les éléments présents avant de transformer le nom complet."""
         if self.pattern_values is None:
-            logger.error("il n'y a pas de valeur de pattern")
             return None
-        nom_fichier = ""
-        config = classeur.get_config()
-        for element in pattern_fichier:
-            logger.debug(f"partie: {element}")
-            if element[0] == "values":
-                if element[1].endswith('?'):  # element optionnel pour le nom de fichier
-                    partie = self.pattern_values[element[1].rstrip('?')]
-                    nom_fichier += ' ' + partie if partie else nom_fichier
-                    logger.debug(f"{element[1]}: {partie} - nom_fichier: {nom_fichier}")
-                else:
-                    partie = self.pattern_values[element[1]]
-                    nom_fichier = nom_fichier + ' ' + partie
-                    logger.debug(f"{element[1]}: {partie} - nom_fichier: {nom_fichier}")
+
+        parties = []
+        for source, cle in classeur.get_nom_fichier():
+            if source == "values":
+                partie = self.pattern_values.get(cle.removesuffix("?"))
+                if not partie and cle.endswith("?"):
+                    continue
             else:
-                partie = config[element[0]][element[1]]
-                if partie is None:
-                    logger.error(f"'{element[0]}.{element[1]}' est un élément obligatoire pour le nom de fichier")
-                    nom_fichier = ""
-                    break
-                nom_fichier = nom_fichier + ' ' + partie
-                logger.debug(f"{element[1]}: {partie} - nom_fichier: {nom_fichier}")
+                partie = classeur.get_config()[source][cle]
+            if not partie:
+                return None
+            parties.append(partie)
 
-        if nom_fichier != "":
-            # remplacements de texte. exemple:
-            # "transform": {
-            #     "667.240.58.500": "(placements)",
-            #     "667.238.47.500": "(pilier_3a)"
-            # }
-            config_transform:dict = classeur.get_transform()
-            logger.debug(f"transformations: {config_transform}")
-            for texte_avant in config_transform:
-                texte_apres = config_transform[texte_avant]
-                logger.debug(f"transformation: {texte_avant} -> {texte_apres}")
-                nom_avant = nom_fichier
-                nom_fichier = nom_avant.replace(texte_avant, texte_apres)
-                if nom_avant != nom_fichier:  # replacement a eu lieu
-                    logger.info(f"remplacement de '{texte_avant}' par '{texte_apres}'")
+        nom = " ".join(parties)
+        if not nom:
+            return None
+        for avant, apres in classeur.get_transform().items():
+            nom = nom.replace(avant, apres)
 
-            # Remplacer les caractères interdits et limite la longueur
-            nom_fichier = re.sub(r'[<>:"/\\|?*]', '_', nom_fichier)
-            nom_fichier = unicodedata.normalize('NFC', nom_fichier[:100].strip() + '.pdf')
-
-            logger.info(f"nom du fichier selon la configuration: '{nom_fichier}'")
-            return nom_fichier
-        return None
+        nom = re.sub(r'[<>:"/\\|?*]', '_', nom)[:100].strip()
+        return unicodedata.normalize("NFC", nom + ".pdf") if nom else None
 
     def check_classeur(self, classeur) -> bool:
         self.classeur_ok = (self.path.parent == classeur.path)
@@ -375,11 +343,12 @@ class Document:
         return self.permission_fichier_ok
 
     def classement(self, classeur: Classeur) -> bool:
-        # patterns
-        pattern_ok = self.extract_pattern_values(classeur)
-        if pattern_ok:
+        self.nom_fichier = None
+        self.nom_fichier_ok = False
+        self.timestamp_fichier_ok = False
+        if self.extract_pattern_values(classeur):
             self.nom_fichier = self.check_nom_fichier(classeur)
-            self.nom_fichier_ok:bool = (self.path.name == self.nom_fichier)
+            self.nom_fichier_ok = self.path.name == self.nom_fichier
 
         # path document ? path classeur
         self.check_classeur(classeur)

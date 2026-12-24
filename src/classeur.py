@@ -205,7 +205,11 @@ class Classeur:
             return False
         for pattern in patterns:
             compteur += 1
-            match = re.search(pattern, texte, re.IGNORECASE)
+            try:
+                match = re.search(pattern, texte, re.IGNORECASE)
+            except re.error as erreur:
+                logger.error("Motif d’identification invalide dans %s : %s", self.path, erreur)
+                return False
             if match:
                 compteur_ok += 1
                 logger.debug(f"{compteur}/{nombre_elements} ✓ '{pattern}' trouvé")
