@@ -1,42 +1,30 @@
 #!/usr/bin/env python3
 
-import click
 import locale
 import logging
 import os
 from collections import Counter
 from pathlib import Path
 from typing import Optional
+
+import click
+
 from classeur import Classeur
 from document import Document
-from logging_config import setup_logging_from_cli
+from logging_config import LOG_LEVELS, setup_logging_from_cli
 
 
 logger = logging.getLogger(__name__)
 
 
 def trouver_base_recherche(base: Optional[str], source: str) -> Path:
-    """Détermine le dossier de base pour la recherche des classeurs.
-    
-    Args:
-        base: Dossier de base fourni en argument (peut être None)
-        source: Argument SOURCE (fichier ou dossier)
-        
-    Returns:
-        Chemin absolu du dossier où chercher les classeurs
-        Si la base n'est pas donnée explicitement, on prend le dossier de la source
-    """
+    """Par défaut, chercher les classeurs à partir du dossier de la source."""
     if base:
         return Path(base).resolve()
-    
-    source_path = Path(source).resolve()
-    
-    if source_path.is_file():
-        return source_path.parent
-    elif source_path.is_dir():
-        return source_path
-    else:
-        return Path.cwd()
+    chemin = Path(source).resolve()
+    if chemin.is_file():
+        return chemin.parent
+    return chemin if chemin.is_dir() else Path.cwd()
 
 
 def trouver_fichiers_pdf(source: str, recursif: bool = False) -> list[Path]:
@@ -120,15 +108,16 @@ def traiter_document(document: Document, classeurs: list[Classeur], ranger: bool
 
 
 @click.command()
-@click.argument("source", type=click.Path(exists=True)) # type: ignore
-@click.option("-l", "--log", type=click.Choice(["info", "warn", "error", "debug", "none"], # type: ignore
-        case_sensitive=False), default="none", show_default=True, help="niveau de journalisation")
-@click.option("-b", "--base", type=click.Path(exists=True, file_okay=False), help="dossier de base des classeurs") # type: ignore
-@click.option("-e", "--extracteur", type=click.Choice(["mac", "simple", "tolerant"], # type: ignore
-        case_sensitive=False), show_default=True, help="choix du module d'extraction") # type: ignore
-@click.option("-r", "--ranger", is_flag=True, help="range le(s) document(s) dans le classeur identifié")
-@click.option("-t", "--texte", is_flag=True, help="affiche le texte extrait")
-@click.option("--recursif", is_flag=True, help="inclure les PDF des sous-dossiers")
+@click.argument("source", type=click.Path(exists=True))
+@click.option("-l", "--log", type=click.Choice(tuple(LOG_LEVELS), case_sensitive=False),
+              default="none", show_default=True, help="Niveau de journalisation.")
+@click.option("-b", "--base", type=click.Path(exists=True, file_okay=False),
+              help="Dossier de base des classeurs.")
+@click.option("-e", "--extracteur", type=click.Choice(["mac", "simple", "tolerant"], case_sensitive=False),
+              help="Méthode d’extraction prioritaire.")
+@click.option("-r", "--ranger", is_flag=True, help="Appliquer les corrections proposées.")
+@click.option("-t", "--texte", is_flag=True, help="Afficher le texte extrait.")
+@click.option("--recursif", is_flag=True, help="Inclure les PDF des sous-dossiers.")
 def classement(source: str, log: str, base: Optional[str], extracteur: Optional[str],
                ranger: bool, texte: bool, recursif: bool):
     """Contrôle les trois premières pages des PDF de SOURCE. Utiliser --ranger pour les classer."""
@@ -169,10 +158,7 @@ def classement(source: str, log: str, base: Optional[str], extracteur: Optional[
 
 
 def initialise_logging(log):
-    setup_logging_from_cli(
-        log,
-        module_levels={"classeur": log, "document": log}
-    )
+    setup_logging_from_cli(log, (__name__, "classeur", "document"))
 
 
 if __name__ == "__main__":

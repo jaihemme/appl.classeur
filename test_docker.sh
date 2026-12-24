@@ -10,7 +10,7 @@
 #   SOURCE_DIR=... BASE_DIR=... ./test_docker.sh   # autres dossiers
 #
 # Prérequis pour l'extracteur 'mac': swiftocr_server.py doit tourner sur le host
-# macOS avec SWIFTOCR_DIR pointant sur la base. Le test par défaut utilise
+# macOS avec SOURCE pointant sur le dossier source. Le test par défaut utilise
 # l'extracteur 'simple' (pdfplumber), qui fonctionne entièrement dans le conteneur.
 set -euo pipefail
 cd "$(dirname "$0")"

@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """Module représentant un document PDF à classifier."""
 
+import json
 import logging
+import os
+import re
+import shutil
+import subprocess
+import unicodedata
+import urllib.request
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 from typing import Optional
-import unicodedata
-from datetime import datetime
+
 from classeur import Classeur
-import re
-import os
-import subprocess
-import urllib.request
-import urllib.error
-import json
-import shutil
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +24,6 @@ SWIFTOCR = os.environ.get("SWIFTOCR", "~/.local/bin/swiftocr")
 SOURCE = os.environ.get("SOURCE", "/source")
 
 def is_running_in_docker():
-    # Vérifie l'existence du fichier .dockerenv ou la présence de 'docker' dans cgroup
     return Path('/.dockerenv').exists() or os.path.exists('/.dockerinit')
 
 if is_running_in_docker():
@@ -35,7 +34,7 @@ else:
 @dataclass
 class Document:
     """Classe représentant un document PDF.
-    
+
     Attributes:
         path: Chemin absolu vers le fichier PDF
         name: Nom du fichier (sans extension)
@@ -65,9 +64,7 @@ class Document:
 
     def __post_init__(self):
         """Initialisation après la création de l'instance."""
-        if isinstance(self.path, str):
-            self.path = Path(self.path) # noinspection unreachable-code
-        self.path = self.path.resolve()
+        self.path = Path(self.path).resolve()
         if self.name is None:
             self.name = self.path.stem
         nfc = unicodedata.normalize('NFC', self.name or '')
@@ -115,27 +112,27 @@ class Document:
     @classmethod
     def from_path(cls, path: str) -> 'Document':
         """Crée un Document à partir d'un chemin.
-        
+
         Args:
             path: Chemin vers le fichier PDF
-            
+
         Returns:
             Instance de Document
-            
+
         Raises:
             ValueError: Si le fichier n'existe pas ou n'est pas un PDF
         """
         path_obj = Path(path).resolve()
-        
+
         if not path_obj.exists():
             raise ValueError(f"Le fichier n'existe pas: {path_obj}")
-        
+
         if not path_obj.is_file():
             raise ValueError(f"Le chemin n'est pas un fichier: {path_obj}")
-        
+
         if path_obj.suffix.lower() != '.pdf':
             raise ValueError(f"Le fichier n'est pas un PDF: {path_obj}")
-        
+
         logger.debug(f"document créé: {path_obj}")
         return cls(path_obj)
 
@@ -177,7 +174,7 @@ class Document:
     def extract_text_pdf(self, methode: str) -> Optional[str]:
         """Extrait le texte du PDF en mode simple ou tolerant avec pdfplumber.
         Le classement examine au maximum les trois premières pages.
-        
+
         Returns:
             Texte extrait du PDF, ou None en cas d'erreur
         """
@@ -206,58 +203,41 @@ class Document:
             return None
 
     def extract_text_swift(self) -> Optional[str]:
-        """Extrait le texte d'un fichier pdf avec le programme swift sur MacOS."""
-        logger.debug(f"extraction swiftocr: {self.path} - {self.pages} ...")
-        stdout = ''
-        stderr = ''
-        code = 0
-        if Path(SWIFTOCR).exists():
-            logger.info(f"appel du programme {SWIFTOCR} ...")
-            result = subprocess.run(
-                [SWIFTOCR, str(self.path), "--lang", "fr-FR", "--pages", str(self.pages)],
-                capture_output=True,
-                text=True
+        """Utiliser le binaire local ou transmettre le chemin relatif au serveur OCR."""
+        programme = Path(SWIFTOCR).expanduser()
+        if programme.is_file():
+            resultat = subprocess.run(
+                [str(programme), str(self.path), "--lang", "fr-FR", "--pages", str(self.pages)],
+                capture_output=True, text=True,
             )
-            stdout = result.stdout  # contenu de stdout (str)
-            stderr = result.stderr  # contenu de stderr (str)
-            code = result.returncode  # 0 = succès
-        else:
-            logger.error(f"le programme swiftocr n'existe pas: {SWIFTOCR}")
-            if not self.path.is_relative_to(SOURCE):
-                logger.error(f"le fichichier n'est pas relatif à la source {SOURCE}")
+            if resultat.returncode:
+                logger.error("échec de SwiftOCR — %s", resultat.stderr)
                 return None
-            file = str(self.path.relative_to(SOURCE))
-            logger.info(f"essai du service ocr via api: {SWIFTOCR_URL} - file: {file} ...")
-            req_data:bytes = (json.dumps(
-                {"file": file, "lang": "fr-FR", "pages": str(self.pages)}
-            ).encode('utf-8'))
-            req = urllib.request.Request(url=SWIFTOCR_URL, data=req_data, method="POST")
+            return resultat.stdout
 
-            try:
-                with urllib.request.urlopen(req) as result:
-                    if result.status == 200:
-                        result_data = result.read().decode()
-                        json_data = json.loads(result_data)
-                        code = json_data.get("returncode", 1)
-                        stdout = json_data.get("stdout", "")
-                        stderr = json_data.get("stderr", "")
-                    else:
-                        logger.error(f"statut de la requête: {result.status}")
-                        return None
-            except urllib.error.HTTPError as e:
-                if e.code == 403:
-                    logger.error(f"fichier non trouvé: {e}")
-                else:
-                    logger.error(f"une erreur est survenue: {e}")
-            except Exception as e:
-                logger.error(f"une erreur est survenue: {e}")
-                return None
-
-        if code == 0:
-            return stdout
-        else:
-            logger.error(f"erreur swiftocr: {stderr}")
+        source = Path(SOURCE).expanduser().resolve()
+        if not self.path.is_relative_to(source):
+            logger.error("SwiftOCR introuvable et fichier hors du dossier SOURCE %s", source)
             return None
+
+        donnees = {"file": str(self.path.relative_to(source)), "lang": "fr-FR", "pages": str(self.pages)}
+        requete = urllib.request.Request(
+            SWIFTOCR_URL, data=json.dumps(donnees).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(requete) as reponse:
+                if reponse.status != 200:
+                    logger.error("réponse HTTP inattendue du serveur OCR — %s", reponse.status)
+                    return None
+                resultat = json.loads(reponse.read())
+        except (OSError, ValueError) as erreur:
+            logger.error("échec de la requête OCR — %s", erreur)
+            return None
+        if not isinstance(resultat, dict) or resultat.get("returncode") != 0:
+            logger.error("échec du traitement par le serveur OCR")
+            return None
+        return resultat.get("stdout")
 
     def extract_pattern_values(self, classeur: Classeur) -> bool:
         """Un champ est facultatif uniquement si toutes ses références portent un ?."""
@@ -319,34 +299,12 @@ class Document:
         return self.classeur_ok
 
     def check_timestamp(self) -> bool:
-        if not self.pattern_values:
-            logger.error("la clé 'values' n'existe pas")
-            return False
-        date_fichier = self.pattern_values.get('timestamp', None)
-        if not date_fichier:
-            logger.error("la clé 'values/timestamp' n'existe pas")
-            return False
-
-        # formatage du timestamp
-        date_obj = self.convertir_date(date_fichier)
-
-        if self.mtime == date_obj:
-            logger.info(f"la date de modification du fichier est correcte: {self.mtime}")
-            self.timestamp_fichier_ok = True
-        else:
-            logger.error(f"le fichier n'a pas la date de modification correcte: {self.mtime}")
-            self.timestamp_fichier_ok = False
+        date = (self.pattern_values or {}).get("timestamp")
+        self.timestamp_fichier_ok = bool(date and self.mtime == self.convertir_date(date))
         return self.timestamp_fichier_ok
 
     def check_permissions(self) -> bool:
-        # chercher permissions
-        if self.mode == MODE:  # 'r--------'
-            logger.info("les permissions du fichier sont correctes: 'r--------'")
-            self.permission_fichier_ok = True
-        else:
-            logger.error(f"les permissions du fichier sont fausses: {oct(self.mode)}")
-            self.permission_fichier_ok = False
-
+        self.permission_fichier_ok = self.mode == MODE
         return self.permission_fichier_ok
 
     def _nom_conforme(self, classeur: Classeur) -> bool:
@@ -373,7 +331,6 @@ class Document:
         self._actualiser_stat()
         self.check_classeur(classeur)
         self.nom_fichier_ok = self._nom_conforme(classeur)
-        self.timestamp_fichier_ok = False
         self.check_timestamp()
         self.check_permissions()
         return (self.classeur_ok and self.nom_fichier_ok
@@ -470,6 +427,6 @@ class Document:
 
     def __str__(self) -> str:
         return f"Document({self.name}{self.extension})"
-    
+
     def __repr__(self) -> str:
         return f"Document(path='{self.path}', name='{self.name}', extension='{self.extension}')"

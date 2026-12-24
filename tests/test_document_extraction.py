@@ -134,10 +134,13 @@ def test_limite_swiftocr_et_diagnostic(tmp_path, monkeypatch):
 
     fichier = tmp_path / "document.pdf"
     fichier.touch()
-    monkeypatch.setattr("document.SWIFTOCR", str(tmp_path))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    (tmp_path / "swiftocr").touch()
+    monkeypatch.setattr("document.SWIFTOCR", "~/swiftocr")
     with patch("document.subprocess.run") as lancer:
         lancer.return_value = MagicMock(returncode=0, stdout="texte", stderr="")
         Document(fichier).extract_text(Classeur(tmp_path, ClasseurConfig.from_dict({})))
+        assert lancer.call_args.args[0][0] == str(tmp_path / "swiftocr")
         assert lancer.call_args.args[0][-2:] == ["--pages", "3"]
 
         resultat = CliRunner().invoke(extraire_texte, [str(fichier), "--pages", "5"])
@@ -192,3 +195,28 @@ def test_poursuite_apres_echec_ocr(document_pdf, tmp_path):
         assert document_pdf.texte is None
         assert pdf.call_count == 2
         ocr.assert_called_once_with()
+
+
+def test_service_ocr(document_pdf, tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setattr("document.SWIFTOCR", str(tmp_path / "absent"))
+    monkeypatch.setattr("document.SOURCE", str(tmp_path))
+    with patch("document.urllib.request.urlopen") as ouvrir:
+        reponse = ouvrir.return_value.__enter__.return_value
+        reponse.status = 200
+        reponse.read.return_value = b'{"returncode": 0, "stdout": "texte"}'
+        assert document_pdf.extract_text() == "texte"
+        requete = ouvrir.call_args.args[0]
+        assert requete.get_method() == "POST"
+        assert json.loads(requete.data) == {"file": "exemple.pdf", "lang": "fr-FR", "pages": "3"}
+
+
+def test_erreur_service_ocr(document_pdf, tmp_path, monkeypatch):
+    from urllib.error import HTTPError
+
+    monkeypatch.setattr("document.SWIFTOCR", str(tmp_path / "absent"))
+    monkeypatch.setattr("document.SOURCE", str(tmp_path))
+    erreur = HTTPError("http://localhost/ocr", 403, "refus", {}, None)
+    with patch("document.urllib.request.urlopen", side_effect=erreur):
+        assert document_pdf.extract_text_swift() is None

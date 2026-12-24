@@ -3,60 +3,48 @@
 **Classeur** est une application CLI conçue pour automatiser le classement, l'identification et 
 la validation de documents PDF dans une structure de dossiers organisée (classeurs).
 
-## 📁 Structure du projet
+## Installation locale
 
-```
-src/
-├── classement.py       # Script principal - orchestration du classement
-├── classeur.py         # Gestion des classeurs et de leur configuration
-├── document.py         # Traitement des documents PDF (extraction, validation)
-└── logging_config.py   # Configuration centralisée du logging
+Depuis la racine du dépôt, utiliser Python 3.15 comme dans l’image Docker.
+La commande de classement utilise la locale `fr_CH.UTF-8`. Pour obtenir les
+mêmes dates que dans le conteneur, utiliser le fuseau `Europe/Zurich`.
 
-Docker:
-├── Dockerfile          # Image de l'outil (python:3.15-slim)
-├── classement.sh       # Usage réel: serveur OCR + build + classement
-├── test_docker.sh      # Test d'intégration de l'image
-├── swiftocr_server.py  # Serveur OCR HTTP (:8765) lancé sur le host macOS
-└── swiftocr_client.sh  # Test manuel du serveur OCR (curl)
-
-SwiftOCR:
-├── swiftocr            # Binaire compilé pour macOS
-└── swift/              # Sources Swift
-```
-
-## 🎯 Fonctionnalités
-
-- **Extraction de texte** : depuis des PDF (pdfplumber, ou SwiftOCR sur macOS)
-- **Identification automatique** : reconnaissance des documents par motifs configurés
-- **Validation** : vérification du nom, date, permissions des fichiers
-- **Classement automatique** : déplacement et renommage selon les règles définies
-- **Multi-classeurs** : gestion de plusieurs configurations de classeurs
-- **Journalisation détaillée** : différents niveaux de verbosité
-
----
-
-## 📦 Prérequis
-
-### Système
-- Python 3.9+
-- macOS (pour l'extracteur `mac` avec SwiftOCR), ou Linux/Docker avec les extracteurs `simple`/`tolerant`
-
-### Python (pip)
 ```bash
-pip install -r requirements.txt
-# principales dépendances: click, pdfplumber, pillow
+python3 -m venv venv
+source venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 src/classement.py --help
 ```
 
----
+Pour les PDF contenant du texte, utiliser `--extracteur simple` ou
+`--extracteur tolerant`. Pour reconnaître des pages scannées sur macOS,
+compiler SwiftOCR avec Swift puis indiquer son chemin dans le terminal courant.
 
-## 🚀 Installation
+```bash
+swiftc swift/vision.swift -o swiftocr
+export SWIFTOCR="$PWD/swiftocr"
+```
 
-1. Cloner le dépôt ou copier les fichiers dans un dossier
-2. Installer les dépendances Python
-3. Placer le binaire `swiftocr` dans `~/.local/bin/` ou définir la variable
-   d'environnement `SWIFTOCR` (chemin vers le binaire)
+Sans variable `SWIFTOCR`, le programme Python cherche `~/.local/bin/swiftocr`.
+Pour tester l’extraction indépendamment des classeurs, utiliser le diagnostic.
+Il lit une page par défaut et accepte un nombre strictement positif.
 
----
+```bash
+python3 src/extraire_text.py mon_document.pdf --module simple --pages 2
+```
+
+## Développement et tests
+
+Les cinq modules de `src/` couvrent la CLI (`classement.py`), la configuration
+(`classeur.py`), les opérations sur les PDF (`document.py`), le diagnostic
+(`extraire_text.py`) et la journalisation (`logging_config.py`).
+
+```bash
+venv/bin/python -B -m pytest tests -q -p no:cacheprovider
+```
+
+Les tests Python utilisent des fichiers temporaires et simulent SwiftOCR.
+Le répertoire local `test/` sert aux essais Docker. Il est ignoré par Git.
 
 ## ⚙️ Configuration
 
@@ -84,7 +72,6 @@ Un **classeur** est un dossier contenant un fichier de configuration JSON nommé
     "ancien_texte": "nouveau_texte"
   },
   "nom_fichier": [
-    ["identification", 0],
     ["values", "titre"],
     ["values", "timestamp"],
     ["values", "voiture?"]
@@ -105,6 +92,7 @@ Un **classeur** est un dossier contenant un fichier de configuration JSON nommé
 
 ### Identification et valeurs extraites
 
+La recherche visite la base puis chaque sous-dossier par ordre de nom, en profondeur.
 Le premier classeur dont tous les motifs d’identification correspondent au texte
 est retenu. La recherche ignore la casse. Un motif d’identification invalide
 écarte le classeur concerné et déclenche un message dans le journal.
@@ -112,6 +100,8 @@ est retenu. La recherche ignore la casse. Un motif d’identification invalide
 Chaque expression de `patterns` doit contenir un groupe de capture. Sa première
 capture fournit la valeur. Une capture vide ou composée uniquement d’espaces
 compte comme absente. Le rangement exige un `timestamp` et un nom non vide.
+Exemples de dates acceptées pour `timestamp` — `01.02.2025`, `01.02.25`,
+`01.02.2025 14:30:00` et `1 février 2025`.
 
 ### Construction du nom de fichier
 
@@ -142,7 +132,7 @@ python3 src/classement.py mon_document.pdf
 python3 src/classement.py mon_document.pdf --texte
 ```
 
-### 2. Classer un document
+### 2. Choisir la base et la méthode d’extraction
 
 ```bash
 # Avec base de classeurs personnalisée
@@ -234,9 +224,8 @@ Sans `--base`, les classeurs sont recherchés dans le dossier de la source
 ## 🐳 Docker
 
 L'application peut tourner dans un conteneur Docker. Les extracteurs
-`simple` et `tolerant` (pdfplumber) fonctionnent entièrement dans le
-conteneur; l'extracteur `mac` appelle SwiftOCR sur le **host macOS** via
-une petite API HTTP.
+`simple` et `tolerant` (pdfplumber) lisent le texte dans le conteneur. En cas de
+repli sur `mac`, SwiftOCR est appelé sur l’hôte macOS via HTTP.
 
 ### Image
 
@@ -251,7 +240,7 @@ une petite API HTTP.
 ### Construction et test
 
 ```bash
-# Test d'intégration: build + classement de test/in avec base test/
+# Préparer test/in avec des PDF fictifs et des classeurs sous test/
 ./test_docker.sh
 
 # Arguments transmis à classement.py
@@ -261,75 +250,33 @@ une petite API HTTP.
 SOURCE_DIR=... BASE_DIR=... ./test_docker.sh
 ```
 
-### Usage réel
+### Utilisation sur macOS
+
+`classement.sh` utilise OrbStack, construit l’image et démarre le serveur OCR.
+Par défaut, la source est `~/Desktop/A_classer` et la base est `~/iCloud/Finances/`.
+La commande sans `--ranger` effectue un contrôle. Vérifier le bilan avant
+d’appliquer les modifications aux mêmes dossiers.
 
 ```bash
-# Lance swiftocr_server.py sur le host, construit l'image, classe les PDF
-# de ~/Desktop/A_classer vers les classeurs de ~/iCloud/Finances/
 ./classement.sh
-
-# Arguments transmis à classement.py
-./classement.sh -l info -e simple
-
-# Autres dossiers
-SOURCE_DIR=... BASE_DIR=... ./classement.sh
+./classement.sh --ranger
 ```
 
-### Architecture OCR
+### Service OCR
 
-```
-┌─────────────┐                ┌──────────────────────────────┐
-│  Host macOS │                │  Conteneur classeur          │
-│             │  /source, /base│                              │
-│  fichiers ──┼───────────────►│  classement.py               │
-│             │                │   ├─ simple / tolerant       │
-│  swiftocr ──┼◄── :8765/ocr ──┼───┤  = pdfplumber (autonome) │
-│  _server.py │ host.docker.   │   └─ mac                     │
-│             │ internal       │      = OCR via l'API du host │
-└─────────────┘                └──────────────────────────────┘
-```
+Le conteneur envoie le chemin relatif du PDF à
+`http://host.docker.internal:8765/ocr`. Sur le Mac, `SOURCE` doit correspondre
+au dossier monté sous `/source`. Le serveur écoute sur toutes les interfaces
+et ne demande pas d’authentification. Limiter son accès aux clients de confiance.
 
-Le conteneur détecte Docker et appelle `http://host.docker.internal:8765/ocr`.
-Le serveur `swiftocr_server.py` (lancé sur le host par `classement.sh`)
-n'accepte que les fichiers situés dans son dossier `SOURCE` — celui-ci doit
-être **le même** que le dossier mappé sur `/source` (sinon HTTP 403).
+Pour démarrer le serveur manuellement avec le binaire compilé à la racine du dépôt,
+utiliser un terminal distinct.
 
 ```bash
-# Lancement manuel du serveur OCR sur le host
-SOURCE=/chemin/vers/source \
-SWIFTOCR=/chemin/vers/swiftocr \
-python3 swiftocr_server.py
-
-# Test manuel
-./swiftocr_client.sh
+SOURCE=/chemin/vers/source SWIFTOCR="$PWD/swiftocr" python3 swiftocr_server.py
 ```
 
-Une description prête à coller sur Docker Hub se trouve dans
-[dockerhub-overview.md](dockerhub-overview.md).
-
----
-
-## 📊 Processus de traitement
-
-```
-Fichier/Dossier en entrée
-    ↓
-1. Extraction du texte (selon extracteur)
-    ↓
-2. Identification (recherche dans les classeurs)
-    ↓
-3. Vérification des patterns (extraction des valeurs)
-    ↓
-4. Construction du nom de fichier
-    ↓
-5. Vérification de la date de modification
-    ↓
-6. Vérification des permissions (r--------)
-    ↓
-Document classé ✅
-```
-
----
+Voir aussi la [documentation de l’image Docker](dockerhub-overview.md).
 
 ## 🔧 Extracteurs
 
@@ -350,67 +297,11 @@ Si SwiftOCR ne renvoie rien, le classement continue avec les classeurs suivants.
 
 ---
 
-## 📝 Symboles
+## Journalisation
 
-| Symbole | Signification                      |
-|---------|------------------------------------|
-| ✅       | Validation réussie                 |
-| ❌       | Échec de validation                |
-| ⚠️      | Erreur non fatale                  |
-| ℹ️      | Information                        |
-| 🗂️      | Document traité                    |
-| 📅      | Date appliquée                     |
-
----
-
-## 🔍 Journalisation
-
-Les niveaux de log disponibles :
-- `none` : aucun message (défaut)
-- `error` : erreurs critiques seulement
-- `warn` : erreurs + avertissements
-- `info` : informations générales (recommandé)
-- `debug` : tous les détails (débugging)
-
----
-
-## 📂 Organisation recommandée
-
-```
-Base_Classeurs/
-├── Factures/
-│   └── -classeur.json
-├── Contrats/
-│   └── -classeur.json
-├── Assurances/
-│   └── -classeur.json
-└── Documents/
-    └── -classeur.json
-
-Dossier_Travail/
-├── a_classer/
-│   ├── doc1.pdf
-│   └── doc2.pdf
-└── classes/
-    ├── Factures/
-    │   ├── facture_2024_01.pdf
-    │   └── -classeur.json
-    └── Contrats/
-        ├── contrat_XYZ.pdf
-        └── -classeur.json
-```
-
----
-
-## 🎯 Bonnes pratiques
-
-1. **Testez d'abord** : utilisez `--texte` pour vérifier l'extraction avant de classer
-2. **Niveau de log** : commencez avec `--log info`, passez à `debug` si problème
-3. **Base de classeurs** : définissez une base centrale avec `--base`
-4. **Extracteurs** : essayez différents extracteurs si l'extraction échoue
-5. **Sauvegardes** : faites des sauvegardes avant d'utiliser `--ranger`
-
----
+`--log` accepte `none` (défaut), `error`, `warn`, `info` et `debug`.
+Les journaux sont écrits sur la sortie d’erreur. Le bilan reste visible avec
+`none`. Les chemins et les métadonnées peuvent contenir des données personnelles.
 
 ## ⚠️ Limitations connues
 
@@ -420,7 +311,7 @@ Dossier_Travail/
 
 ---
 
-## 🔄 Workflow typique
+## Exemple de classement d’une facture
 
 ```bash
 # 1. Créer la structure de classeurs
@@ -434,11 +325,11 @@ cat > ~/Documents/Classeurs/Factures/-classeur.json << 'EOF'
   "identification": ["Facture", "N°"],
   "patterns": {
     "num_facture": "N°\\s*(\\d+)",
-    "date": "Date:\\s*(\\d{2}/\\d{2}/\\d{4})",
+    "timestamp": "Date:\\s*(\\d{2}\\.\\d{2}\\.\\d{4})",
     "montant": "Montant:\\s*(\\d+\\.\\d{2})"
   },
   "nom_fichier": [
-    ["values", "date"],
+    ["values", "timestamp"],
     ["values", "num_facture"],
     ["values", "montant"]
   ]
@@ -449,5 +340,5 @@ EOF
 python3 src/classement.py ~/Téléchargements/facture.pdf --base ~/Documents/Classeurs -t
 
 # 4. Classer automatiquement
-python3 src/classement.py ~/Téléchargements/ --ranger --base ~/Documents/Classeurs --log info
+python3 src/classement.py ~/Téléchargements/facture.pdf --ranger --base ~/Documents/Classeurs --log info
 ```

@@ -101,7 +101,7 @@ hors de ce dossier — HTTP 403).
 SOURCE=/chemin/vers/source \
 SWIFTOCR=/chemin/vers/swiftocr \
 python3 swiftocr_server.py
-# → écoute sur localhost:8765
+# Écoute sur toutes les interfaces au port 8765
 ```
 
 Le conteneur joint le serveur via `http://host.docker.internal:8765/ocr`
@@ -121,7 +121,6 @@ Chaque classeur est un dossier contenant un fichier `-classeur.json` :
     "timestamp": "Zurich,.*?(\\d{1,2}(?:\\s+\\w+\\s+\\d{4}|\\.\\d{2}\\.\\d{4}))"
   },
   "nom_fichier": [
-    ["identification", 0],
     ["values", "titre"],
     ["values", "timestamp"]
   ]
@@ -141,25 +140,15 @@ docker build -t jaihemme/appl.classeur .
 docker push jaihemme/appl.classeur
 ```
 
-## Traitement d'un document
+## Contrôle et rangement
 
-```
-Entrée (fichier ou dossier)
-    ↓
-1. Extraction du texte (module simple / tolerant / mac)
-    ↓
-2. Identification du classeur (recherche des motifs)
-    ↓
-3. Extraction des valeurs (patterns)
-    ↓
-4. Construction du nom de fichier
-    ↓
-5. Vérification de la date de modification
-    ↓
-6. Vérification des permissions (r--------)
-    ↓
-Document classé ✅
-```
+Sans `--ranger`, la commande vérifie le dossier, le nom, la date et les
+permissions. Le premier classeur correspondant est retenu en parcourant
+les dossiers en profondeur par ordre de nom. La date `timestamp` est obligatoire.
+
+Avec `--ranger`, le fichier est placé dans le classeur avec les permissions
+`0400`. En cas de collision, un suffixe numéroté préserve les deux PDF.
+Le déplacement demande assez de place pour une copie temporaire du fichier.
 
 ## Limitations connues
 

@@ -4,10 +4,14 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="75e45d19-539a-4dc0-aab5-8715b88b7a3f" name="Changes" comment="étape 4:">
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+    <list default="true" id="75e45d19-539a-4dc0-aab5-8715b88b7a3f" name="Changes" comment="étape 6:">
       <change beforePath="$PROJECT_DIR$/src/classement.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/classement.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/classeur.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/classeur.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/document.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/document.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/extraire_text.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/extraire_text.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/logging_config.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/logging_config.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_classeur.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_classeur.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_document_extraction.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_document_extraction.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -51,21 +55,21 @@
     <decayedCancelled>
       <entry key="MS100" value="1.0" />
       <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0000000005988028" />
-      <entry key="S10" value="1.0000244781314833" />
-      <entry key="S30" value="1.0323568337459004" />
-      <entry key="S60" value="1.3596557281196568" />
-      <entry key="M2" value="3.1851265465373437" />
-      <entry key="M5" value="11.42238963773047" />
-      <entry key="M10" value="25.264721335767003" />
-      <entry key="M15" value="35.247873905689914" />
-      <entry key="M30" value="50.921037351527914" />
-      <entry key="H1" value="61.96891468497362" />
-      <entry key="H2" value="68.57306503277691" />
-      <entry key="H4" value="72.84452113288359" />
-      <entry key="D1" value="100.67077325774976" />
-      <entry key="W1" value="271.89135664425476" />
+      <entry key="S2" value="1.0000000059477865" />
+      <entry key="S5" value="1.0005125569744253" />
+      <entry key="S10" value="1.0226397211652425" />
+      <entry key="S30" value="1.2829647656155105" />
+      <entry key="S60" value="1.5431371854215121" />
+      <entry key="M2" value="2.019147295425952" />
+      <entry key="M5" value="6.260371699605532" />
+      <entry key="M10" value="17.581930098468167" />
+      <entry key="M15" value="27.564604629813154" />
+      <entry key="M30" value="45.38021438853755" />
+      <entry key="H1" value="59.199978763858105" />
+      <entry key="H2" value="67.88244288500543" />
+      <entry key="H4" value="73.40132553593844" />
+      <entry key="D1" value="102.33575754006414" />
+      <entry key="W1" value="273.76202037935536" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -75,35 +79,35 @@
       <entry key="S10" value="0.0" />
       <entry key="S30" value="0.0" />
       <entry key="S60" value="0.0" />
-      <entry key="M2" value="6.444900115698074E-215" />
-      <entry key="M5" value="3.984256286541017E-86" />
-      <entry key="M10" value="3.5485088743193852E-43" />
-      <entry key="M15" value="7.570469973370171E-29" />
-      <entry key="M30" value="1.6796387020919893E-14" />
-      <entry key="H1" value="2.5628411391992676E-7" />
-      <entry key="H2" value="0.0010092888669915256" />
-      <entry key="H4" value="0.06348564382956608" />
-      <entry key="D1" value="3.2658757752252825" />
-      <entry key="W1" value="51.353839515117116" />
+      <entry key="M2" value="5.864884761413876E-216" />
+      <entry key="M5" value="1.5274414908005082E-86" />
+      <entry key="M10" value="2.197123929361402E-43" />
+      <entry key="M15" value="5.499568471690096E-29" />
+      <entry key="M30" value="1.4315903399350188E-14" />
+      <entry key="H1" value="2.3660457059050062E-7" />
+      <entry key="H2" value="9.697643266812656E-4" />
+      <entry key="H4" value="0.062230155908151404" />
+      <entry key="D1" value="3.2550216997878065" />
+      <entry key="W1" value="51.329422786596986" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9659363289248455" />
-      <entry key="MS500" value="0.9930924954370359" />
-      <entry key="S2" value="0.9982686325973925" />
-      <entry key="S5" value="0.9993070935887574" />
-      <entry key="S10" value="0.9996779544133734" />
-      <entry key="S30" value="1.0322369087813121" />
-      <entry key="S60" value="1.3595749171644123" />
-      <entry key="M2" value="3.1850285817772486" />
-      <entry key="M5" value="11.422229942832413" />
-      <entry key="M10" value="25.26452439219558" />
-      <entry key="M15" value="35.247683608991615" />
-      <entry key="M30" value="50.920894897388145" />
-      <entry key="H1" value="61.96882682052771" />
-      <entry key="H2" value="68.57402415434025" />
-      <entry key="H4" value="72.90794852377233" />
-      <entry key="D1" value="103.93641655892768" />
-      <entry key="W1" value="323.2448047607818" />
+      <entry key="MS100" value="0.9592641193252643" />
+      <entry key="MS500" value="0.9917167307382933" />
+      <entry key="S2" value="0.9979227249344819" />
+      <entry key="S5" value="0.999680700032384" />
+      <entry key="S10" value="1.0222145056887715" />
+      <entry key="S30" value="1.2827869228506241" />
+      <entry key="S60" value="1.5430303382237622" />
+      <entry key="M2" value="2.0190784486782865" />
+      <entry key="M5" value="6.260284396225431" />
+      <entry key="M10" value="17.581794718454894" />
+      <entry key="M15" value="27.564457337279357" />
+      <entry key="M30" value="45.380088399106995" />
+      <entry key="H1" value="59.199895347949756" />
+      <entry key="H2" value="67.88336329440529" />
+      <entry key="H4" value="73.4634980140483" />
+      <entry key="D1" value="105.59054744217828" />
+      <entry key="W1" value="325.09105193970436" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -392,7 +396,23 @@
       <option name="project" value="LOCAL" />
       <updated>1798122260489</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="étape 4: Le rangement est désormais sécurisé et idempotent.">
+      <option name="closed" value="true" />
+      <created>1798122505254</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1798122505254</updated>
+    </task>
+    <task id="LOCAL-00006" summary="étape 5: - Activation de `--texte` avec affichage unique par méthode d'extraction.&#10;- Reconnaissance de toutes les variantes d'extension PDF, indépendamment de la casse.&#10;- Traitement des fichiers dans un ordre déterministe.&#10;- Ajout de `--recursif` pour inclure explicitement les sous-dossiers.&#10;- Poursuite du traitement après une erreur individuelle.&#10;- Arrêt du serveur SwiftOCR même en cas d'échec du conteneur Docker.&#10;- Validation des arguments et suppression du code de traçage inutilisé.">
+      <option name="closed" value="true" />
+      <created>1798122667339</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1798122667339</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -414,7 +434,9 @@
     <MESSAGE value="étape 1: fixer le nombe maximum de pages à 3" />
     <MESSAGE value="étape 2: Le cache d'extraction a été simplifié et la gestion des extracteurs corrigée." />
     <MESSAGE value="étape 3: - Correction des champs facultatifs marqués `?`.&#10;- Suppression du problème de duplication du nom de fichier.&#10;- Gestion des captures vides ou absentes.&#10;- Détection des expressions régulières sans groupe de capture.&#10;- Poursuite de l'identification si un classeur contient un motif d'identification invalide.&#10;- Blocage du rangement depuis la CLI lorsqu'une valeur obligatoire manque.&#10;- Mise à jour du `README.md`." />
-    <option name="LAST_COMMIT_MESSAGE" value="étape 3: - Correction des champs facultatifs marqués `?`.&#10;- Suppression du problème de duplication du nom de fichier.&#10;- Gestion des captures vides ou absentes.&#10;- Détection des expressions régulières sans groupe de capture.&#10;- Poursuite de l'identification si un classeur contient un motif d'identification invalide.&#10;- Blocage du rangement depuis la CLI lorsqu'une valeur obligatoire manque.&#10;- Mise à jour du `README.md`." />
+    <MESSAGE value="étape 4: Le rangement est désormais sécurisé et idempotent." />
+    <MESSAGE value="étape 5: - Activation de `--texte` avec affichage unique par méthode d'extraction.&#10;- Reconnaissance de toutes les variantes d'extension PDF, indépendamment de la casse.&#10;- Traitement des fichiers dans un ordre déterministe.&#10;- Ajout de `--recursif` pour inclure explicitement les sous-dossiers.&#10;- Poursuite du traitement après une erreur individuelle.&#10;- Arrêt du serveur SwiftOCR même en cas d'échec du conteneur Docker.&#10;- Validation des arguments et suppression du code de traçage inutilisé." />
+    <option name="LAST_COMMIT_MESSAGE" value="étape 5: - Activation de `--texte` avec affichage unique par méthode d'extraction.&#10;- Reconnaissance de toutes les variantes d'extension PDF, indépendamment de la casse.&#10;- Traitement des fichiers dans un ordre déterministe.&#10;- Ajout de `--recursif` pour inclure explicitement les sous-dossiers.&#10;- Poursuite du traitement après une erreur individuelle.&#10;- Arrêt du serveur SwiftOCR même en cas d'échec du conteneur Docker.&#10;- Validation des arguments et suppression du code de traçage inutilisé." />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -441,12 +463,12 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/src/extraire_text.py</url>
-          <line>13</line>
+          <line>17</line>
           <option name="timeStamp" value="19" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/src/document.py</url>
-          <line>68</line>
+          <line>67</line>
           <option name="timeStamp" value="20" />
         </line-breakpoint>
       </breakpoints>

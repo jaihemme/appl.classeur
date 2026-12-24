@@ -34,7 +34,7 @@ class TestClasseurConfig:
         assert config.description == "contrat"
         assert config.identification == []
         assert config.patterns == {}
-        assert config.transform == []
+        assert config.transform == {}
         assert config.nom_fichier == []
 
 
@@ -199,3 +199,19 @@ class TestClasseur:
             classeur = Classeur.from_directory(temp_dir)
             text = "n'importe quel texte"
             assert classeur.can_identify_document(text) is False
+
+
+def test_configurations_independantes(tmp_path):
+    premier = Classeur(tmp_path)
+    second = Classeur(tmp_path)
+    premier.config.transform["a"] = "b"
+    assert second.config.transform == {}
+    assert ClasseurConfig.from_dict({"pages": 1}) == second.config
+
+
+def test_ordre_des_classeurs(tmp_path):
+    for dossier in ("z", "a", "a/b"):
+        chemin = tmp_path / dossier
+        chemin.mkdir()
+        (chemin / CLASSEUR_CONFIG_FILE).write_text("{}")
+    assert [c.path.name for c in Classeur.find_classeurs(str(tmp_path))] == ["a", "b", "z"]
